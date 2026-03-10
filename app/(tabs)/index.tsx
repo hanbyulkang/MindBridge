@@ -1,29 +1,253 @@
-// template
-import { StyleSheet, Text, View } from "react-native";
+import React from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+  Platform,
+} from "react-native";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import { useAuth } from "@/context/AuthContext";
+import { COUNSELORS } from "@/constants/counselors";
+import Colors from "@/constants/colors";
 
-export default function TabOneScreen() {
+const C = Colors.light;
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const counselor = COUNSELORS.find((c) => c.id === (user?.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
+
+  const handleQuickAction = (action: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (action === "chat") router.push("/(tabs)/chat");
+    else if (action === "calm") router.push("/(tabs)/calm");
+  };
+
+  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const botPad = Platform.OS === "web" ? 34 : 0;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Your Replit app will be here</Text>
-      <Text style={styles.text}>Please wait until we finish building it</Text>
-    </View>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: topPad + 20, paddingBottom: botPad + 120 },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.header}>
+        <Text style={styles.greeting}>{getGreeting()},</Text>
+        <Text style={styles.name}>{user?.displayName ?? "Friend"}</Text>
+        <Text style={styles.tagline}>How are you feeling today?</Text>
+      </View>
+
+      <Pressable
+        style={({ pressed }) => [styles.counselorCard, { opacity: pressed ? 0.92 : 1 }]}
+        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/chat"); }}
+      >
+        <View style={[styles.counselorIconWrap, { backgroundColor: counselor.lightColor }]}>
+          <Feather name={counselor.icon as any} size={24} color={counselor.color} />
+        </View>
+        <View style={styles.counselorInfo}>
+          <Text style={styles.counselorLabel}>YOUR COMPANION</Text>
+          <Text style={styles.counselorName}>{counselor.name}</Text>
+          <Text style={styles.counselorDesc}>{counselor.description}</Text>
+        </View>
+        <View style={[styles.counselorArrow, { backgroundColor: counselor.lightColor }]}>
+          <Feather name="arrow-right" size={16} color={counselor.color} />
+        </View>
+      </Pressable>
+
+      <Text style={styles.sectionTitle}>What do you need right now?</Text>
+
+      <View style={styles.quickGrid}>
+        <Pressable
+          style={({ pressed }) => [styles.quickCard, styles.quickCardBlue, { opacity: pressed ? 0.9 : 1 }]}
+          onPress={() => handleQuickAction("chat")}
+        >
+          <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
+            <Feather name="message-circle" size={22} color="#fff" />
+          </View>
+          <Text style={styles.quickTitle}>Start chat</Text>
+          <Text style={styles.quickSub}>Talk to your companion</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.quickCard, styles.quickCardGreen, { opacity: pressed ? 0.9 : 1 }]}
+          onPress={() => handleQuickAction("calm")}
+        >
+          <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
+            <Feather name="wind" size={22} color="#fff" />
+          </View>
+          <Text style={styles.quickTitle}>Breathing</Text>
+          <Text style={styles.quickSub}>Calm your nervous system</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.quickCard, styles.quickCardLavender, { opacity: pressed ? 0.9 : 1 }]}
+          onPress={() => handleQuickAction("calm")}
+        >
+          <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
+            <Feather name="layers" size={22} color="#fff" />
+          </View>
+          <Text style={styles.quickTitle}>Grounding</Text>
+          <Text style={styles.quickSub}>5-4-3-2-1 exercise</Text>
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.quickCard, styles.quickCardCoral, { opacity: pressed ? 0.9 : 1 }]}
+          onPress={() => handleQuickAction("chat")}
+        >
+          <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
+            <Feather name="heart" size={22} color="#fff" />
+          </View>
+          <Text style={styles.quickTitle}>Crisis support</Text>
+          <Text style={styles.quickSub}>Resources & hotlines</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.infoCard}>
+        <Feather name="info" size={16} color={C.primary} style={{ marginTop: 2 }} />
+        <Text style={styles.infoText}>
+          APC provides emotional support tools, not professional mental health care. If you are in crisis, please call 988 or 911.
+        </Text>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  scroll: { flex: 1, backgroundColor: C.background },
+  content: { paddingHorizontal: 20 },
+  header: { marginBottom: 28 },
+  greeting: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 16,
+    color: C.textSecondary,
+    marginBottom: 2,
+  },
+  name: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 32,
+    color: C.text,
+    marginBottom: 8,
+  },
+  tagline: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 15,
+    color: C.textSecondary,
+  },
+  counselorCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: C.card,
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 28,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
+    gap: 12,
+  },
+  counselorIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
+  },
+  counselorInfo: { flex: 1 },
+  counselorLabel: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 10,
+    color: C.textSecondary,
+    letterSpacing: 1.2,
+    marginBottom: 2,
+  },
+  counselorName: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 16,
+    color: C.text,
+    marginBottom: 2,
+  },
+  counselorDesc: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    color: C.textSecondary,
+  },
+  counselorArrow: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sectionTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 17,
+    color: C.text,
+    marginBottom: 16,
+  },
+  quickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+    marginBottom: 24,
+  },
+  quickCard: {
+    width: "47%",
+    borderRadius: 20,
+    padding: 18,
     gap: 8,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
+  quickCardBlue: { backgroundColor: C.primary },
+  quickCardGreen: { backgroundColor: C.secondary },
+  quickCardLavender: { backgroundColor: C.accent },
+  quickCardCoral: { backgroundColor: "#E8816E" },
+  quickIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
   },
-  text: {
-    fontSize: 16,
-    textAlign: "center",
-    paddingHorizontal: 20,
+  quickTitle: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    color: "#fff",
+  },
+  quickSub: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    color: "rgba(255,255,255,0.8)",
+  },
+  infoCard: {
+    flexDirection: "row",
+    backgroundColor: C.tealLight,
+    borderRadius: 14,
+    padding: 14,
+    gap: 10,
+  },
+  infoText: {
+    flex: 1,
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    color: C.text,
+    lineHeight: 18,
   },
 });

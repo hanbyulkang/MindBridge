@@ -1,12 +1,41 @@
-// template
-const tintColorLight = "#2f95dc";
+const palette = {
+  offWhite: "#F7F9FC",
+  softBlue: "#5B9FD4",
+  mutedGreen: "#72B58A",
+  lavender: "#9485C2",
+  warmCoral: "#E8816E",
+  charcoal: "#1F2937",
+  midGray: "#6B7280",
+  lightGray: "#E5EAF0",
+  white: "#FFFFFF",
+  cardBg: "#FFFFFF",
+  inputBg: "#F0F4F8",
+  tealLight: "#E8F4F8",
+  greenLight: "#E8F5EC",
+  lavenderLight: "#F0EDF8",
+};
 
 export default {
   light: {
-    text: "#000",
-    background: "#fff",
-    tint: tintColorLight,
-    tabIconDefault: "#ccc",
-    tabIconSelected: tintColorLight,
+    background: palette.offWhite,
+    card: palette.cardBg,
+    text: palette.charcoal,
+    textSecondary: palette.midGray,
+    tint: palette.softBlue,
+    tabIconDefault: "#B0BAC8",
+    tabIconSelected: palette.softBlue,
+    border: palette.lightGray,
+    inputBg: palette.inputBg,
+    primary: palette.softBlue,
+    secondary: palette.mutedGreen,
+    accent: palette.lavender,
+    coral: palette.warmCoral,
+    tealLight: palette.tealLight,
+    greenLight: palette.greenLight,
+    lavenderLight: palette.lavenderLight,
+    bubble: {
+      user: palette.softBlue,
+      assistant: palette.white,
+    },
   },
 };

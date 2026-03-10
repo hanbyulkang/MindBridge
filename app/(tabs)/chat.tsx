@@ -1,0 +1,406 @@
+import React, { useState, useRef, useCallback } from "react";
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Platform,
+  ScrollView,
+  Modal,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { fetch } from "expo/fetch";
+import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
+import MessageBubble, { type Message } from "@/components/MessageBubble";
+import TypingIndicator from "@/components/TypingIndicator";
+import ChatInput from "@/components/ChatInput";
+import CrisisModal from "@/components/CrisisModal";
+import { COUNSELORS, SUGGESTED_PROMPTS, detectCrisis } from "@/constants/counselors";
+import { useAuth } from "@/context/AuthContext";
+import { getApiUrl } from "@/lib/query-client";
+import Colors from "@/constants/colors";
+
+const C = Colors.light;
+
+let messageCounter = 0;
+function uid(): string {
+  messageCounter++;
+  return `msg-${Date.now()}-${messageCounter}-${Math.random().toString(36).substr(2, 9)}`;
+}
+
+export default function ChatScreen() {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [showTyping, setShowTyping] = useState(false);
+  const [crisisVisible, setCrisisVisible] = useState(false);
+  const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
+  const [selectedCounselorId, setSelectedCounselorId] = useState(
+    user?.defaultCounselorId ?? "calm-listener"
+  );
+
+  const counselor = COUNSELORS.find((c) => c.id === selectedCounselorId) ?? COUNSELORS[0];
+  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const handleSend = useCallback(async (text: string) => {
+    if (isStreaming) return;
+    if (detectCrisis(text)) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      setCrisisVisible(true);
+    }
+
+    const currentMessages = [...messages];
+    const userMsg: Message = { id: uid(), role: "user", content: text };
+    setMessages((prev) => [...prev, userMsg]);
+    setIsStreaming(true);
+    setShowTyping(true);
+
+    try {
+      const baseUrl = getApiUrl();
+      const chatHistory = [
+        ...currentMessages.map((m) => ({ role: m.role, content: m.content })),
+        { role: "user", content: text },
+      ];
+
+      const response = await fetch(`${baseUrl}api/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
+        body: JSON.stringify({ messages: chatHistory, counselorId: selectedCounselorId }),
+      });
+
+      if (!response.ok) throw new Error("Failed to get response");
+      const reader = response.body?.getReader();
+      if (!reader) throw new Error("No response body");
+
+      const decoder = new TextDecoder();
+      let fullContent = "";
+      let buffer = "";
+      let assistantAdded = false;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const data = line.slice(6);
+          if (data === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.content) {
+              fullContent += parsed.content;
+              if (!assistantAdded) {
+                setShowTyping(false);
+                setMessages((prev) => [...prev, { id: uid(), role: "assistant", content: fullContent }]);
+                assistantAdded = true;
+              } else {
+                setMessages((prev) => {
+                  const updated = [...prev];
+                  updated[updated.length - 1] = { ...updated[updated.length - 1], content: fullContent };
+                  return updated;
+                });
+              }
+            }
+          } catch {}
+        }
+      }
+    } catch {
+      setShowTyping(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: uid(),
+          role: "assistant",
+          content: "I'm sorry, I couldn't reach the server. Please check your connection and try again.",
+        },
+      ]);
+    } finally {
+      setIsStreaming(false);
+      setShowTyping(false);
+    }
+  }, [isStreaming, messages, selectedCounselorId]);
+
+  const reversed = [...messages].reverse();
+  const isEmpty = messages.length === 0;
+
+  return (
+    <View style={[styles.flex, { backgroundColor: C.background }]}>
+      <View style={[styles.header, { paddingTop: topPad + 12 }]}>
+        <Pressable
+          style={({ pressed }) => [styles.counselorPill, { opacity: pressed ? 0.82 : 1 }]}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setCounselorPickerVisible(true); }}
+        >
+          <View style={[styles.pillDot, { backgroundColor: counselor.color }]} />
+          <Text style={styles.counselorPillName}>{counselor.name}</Text>
+          <Feather name="chevron-down" size={14} color={C.textSecondary} />
+        </Pressable>
+
+        {messages.length > 0 && (
+          <Pressable
+            style={({ pressed }) => [styles.newChatBtn, { opacity: pressed ? 0.7 : 1 }]}
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setMessages([]); }}
+          >
+            <Feather name="edit-2" size={16} color={C.primary} />
+          </Pressable>
+        )}
+      </View>
+
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior="padding"
+        keyboardVerticalOffset={0}
+      >
+        {isEmpty ? (
+          <ScrollView
+            contentContainerStyle={styles.emptyContainer}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={[styles.emptyIconWrap, { backgroundColor: counselor.lightColor }]}>
+              <Feather name={counselor.icon as any} size={32} color={counselor.color} />
+            </View>
+            <Text style={styles.emptyTitle}>Hi, I'm {counselor.name}</Text>
+            <Text style={styles.emptyBody}>{counselor.description}</Text>
+            <Text style={styles.emptyBody2}>What's on your mind?</Text>
+
+            <View style={styles.chipList}>
+              {SUGGESTED_PROMPTS.map((p) => (
+                <Pressable
+                  key={p}
+                  style={({ pressed }) => [styles.chip, { opacity: pressed ? 0.78 : 1 }]}
+                  onPress={() => handleSend(p)}
+                >
+                  <Text style={styles.chipText}>{p}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </ScrollView>
+        ) : (
+          <FlatList
+            data={reversed}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <MessageBubble message={item} />}
+            inverted={messages.length > 0}
+            ListHeaderComponent={showTyping ? <TypingIndicator /> : null}
+            keyboardDismissMode="interactive"
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.listContent}
+          />
+        )}
+
+        <View style={{ paddingBottom: botPad }}>
+          <ChatInput onSend={handleSend} disabled={isStreaming} />
+        </View>
+      </KeyboardAvoidingView>
+
+      <CrisisModal
+        visible={crisisVisible}
+        onClose={() => setCrisisVisible(false)}
+        onGoToCalm={() => router.push("/(tabs)/calm")}
+      />
+
+      <Modal
+        visible={counselorPickerVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setCounselorPickerVisible(false)}
+      >
+        <Pressable style={styles.pickerOverlay} onPress={() => setCounselorPickerVisible(false)}>
+          <View style={[styles.pickerSheet, { paddingBottom: insets.bottom + 16 }]}>
+            <View style={styles.grabber} />
+            <Text style={styles.pickerTitle}>Choose your companion</Text>
+            {COUNSELORS.map((c) => (
+              <Pressable
+                key={c.id}
+                style={({ pressed }) => [
+                  styles.pickerRow,
+                  selectedCounselorId === c.id && styles.pickerRowActive,
+                  { opacity: pressed ? 0.85 : 1 },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setSelectedCounselorId(c.id);
+                  setCounselorPickerVisible(false);
+                }}
+              >
+                <View style={[styles.pickerIcon, { backgroundColor: c.lightColor }]}>
+                  <Feather name={c.icon as any} size={20} color={c.color} />
+                </View>
+                <View style={styles.pickerInfo}>
+                  <Text style={styles.pickerName}>{c.name}</Text>
+                  <Text style={styles.pickerStyle}>{c.style}</Text>
+                </View>
+                {selectedCounselorId === c.id && (
+                  <Feather name="check" size={18} color={c.color} />
+                )}
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+    backgroundColor: C.background,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+  },
+  counselorPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: C.card,
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  pillDot: { width: 8, height: 8, borderRadius: 4 },
+  counselorPillName: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 14,
+    color: C.text,
+  },
+  newChatBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: C.tealLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  listContent: { paddingVertical: 12 },
+  emptyContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 32,
+    paddingBottom: 80,
+  },
+  emptyIconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
+  emptyTitle: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 22,
+    color: C.text,
+    marginBottom: 8,
+    textAlign: "center",
+  },
+  emptyBody: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+    color: C.textSecondary,
+    textAlign: "center",
+    lineHeight: 22,
+    marginBottom: 4,
+  },
+  emptyBody2: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 15,
+    color: C.text,
+    textAlign: "center",
+    marginBottom: 24,
+  },
+  chipList: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    justifyContent: "center",
+  },
+  chip: {
+    backgroundColor: C.card,
+    borderRadius: 20,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  chipText: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    color: C.text,
+  },
+  pickerOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "flex-end",
+  },
+  pickerSheet: {
+    backgroundColor: C.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  grabber: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: C.border,
+    alignSelf: "center",
+    marginBottom: 20,
+  },
+  pickerTitle: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 18,
+    color: C.text,
+    marginBottom: 16,
+  },
+  pickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 14,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    marginBottom: 4,
+  },
+  pickerRowActive: {
+    backgroundColor: C.inputBg,
+  },
+  pickerIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pickerInfo: { flex: 1 },
+  pickerName: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
+    color: C.text,
+    marginBottom: 2,
+  },
+  pickerStyle: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 12,
+    color: C.textSecondary,
+  },
+});
