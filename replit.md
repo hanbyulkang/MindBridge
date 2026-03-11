@@ -6,6 +6,16 @@ APC is a mobile-first mental wellness app built with Expo (React Native). It pro
 
 **This is NOT a therapy app, NOT a medical app, and NOT a crisis hotline.**
 
+## Features
+
+- Email/password auth (AsyncStorage-backed, local only)
+- AI chat with 4 counselor personas (streaming via OpenAI/Replit AI Integrations)
+- Breathing & grounding calm tools
+- Crisis detection with emergency resource modal (language-aware phone numbers)
+- Polished settings/profile screen with companion picker
+- **Language support: English & Korean** (context-based, persisted to AsyncStorage)
+- Bottom tab navigation with NativeTabs (liquid glass on iOS 26+) + classic fallback
+
 ## Stack
 
 - **Frontend:** Expo SDK 54 + Expo Router (file-based routing)

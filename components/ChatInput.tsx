@@ -14,9 +14,10 @@ const C = Colors.light;
 interface ChatInputProps {
   onSend: (text: string) => void;
   disabled?: boolean;
+  placeholder?: string;
 }
 
-export default function ChatInput({ onSend, disabled }: ChatInputProps) {
+export default function ChatInput({ onSend, disabled, placeholder }: ChatInputProps) {
   const [text, setText] = useState("");
   const inputRef = useRef<TextInput>(null);
 
@@ -36,7 +37,7 @@ export default function ChatInput({ onSend, disabled }: ChatInputProps) {
         <TextInput
           ref={inputRef}
           style={styles.input}
-          placeholder="Share what's on your mind…"
+          placeholder={placeholder ?? "Share what's on your mind…"}
           placeholderTextColor={C.textSecondary}
           value={text}
           onChangeText={setText}

@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { COUNSELORS } from "@/constants/counselors";
 import Colors from "@/constants/colors";
 
@@ -22,9 +23,11 @@ const C = Colors.light;
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { user, updateProfile, signOut } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const [editingName, setEditingName] = useState(false);
   const [displayName, setDisplayName] = useState(user?.displayName ?? "");
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
+  const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : 0;
@@ -33,7 +36,7 @@ export default function SettingsScreen() {
 
   const saveName = async () => {
     if (!displayName.trim()) {
-      Alert.alert("Name required", "Please enter a name.");
+      Alert.alert(t("settingsNameRequired"), t("settingsNameRequiredMsg"));
       return;
     }
     await updateProfile({ displayName: displayName.trim() });
@@ -42,10 +45,10 @@ export default function SettingsScreen() {
   };
 
   const handleSignOut = () => {
-    Alert.alert("Sign out", "Are you sure you want to sign out?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("settingsSignOutConfirmTitle"), t("settingsSignOutConfirmMessage"), [
+      { text: t("settingsSignOutConfirmCancel"), style: "cancel" },
       {
-        text: "Sign out",
+        text: t("settingsSignOut"),
         style: "destructive",
         onPress: async () => {
           await signOut();
@@ -54,6 +57,8 @@ export default function SettingsScreen() {
       },
     ]);
   };
+
+  const languageLabel = language === "ko" ? t("languageKorean") : t("languageEnglish");
 
   return (
     <ScrollView
@@ -64,7 +69,7 @@ export default function SettingsScreen() {
       ]}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.pageTitle}>Profile</Text>
+      <Text style={styles.pageTitle}>{t("settingsTitle")}</Text>
 
       <View style={styles.profileCard}>
         <View style={styles.avatar}>
@@ -78,7 +83,7 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <Text style={styles.sectionLabel}>ACCOUNT</Text>
+      <Text style={styles.sectionLabel}>{t("settingsAccount")}</Text>
       <View style={styles.section}>
         <Pressable
           style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
@@ -86,7 +91,7 @@ export default function SettingsScreen() {
         >
           <Feather name="user" size={18} color={C.primary} style={styles.rowIcon} />
           <View style={styles.rowContent}>
-            <Text style={styles.rowLabel}>Display name</Text>
+            <Text style={styles.rowLabel}>{t("settingsDisplayName")}</Text>
             <Text style={styles.rowValue}>{user?.displayName}</Text>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
@@ -97,13 +102,13 @@ export default function SettingsScreen() {
         <View style={styles.row}>
           <Feather name="mail" size={18} color={C.primary} style={styles.rowIcon} />
           <View style={styles.rowContent}>
-            <Text style={styles.rowLabel}>Email</Text>
+            <Text style={styles.rowLabel}>{t("settingsEmail")}</Text>
             <Text style={styles.rowValue}>{user?.email}</Text>
           </View>
         </View>
       </View>
 
-      <Text style={styles.sectionLabel}>PREFERENCES</Text>
+      <Text style={styles.sectionLabel}>{t("settingsPreferences")}</Text>
       <View style={styles.section}>
         <Pressable
           style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
@@ -113,25 +118,43 @@ export default function SettingsScreen() {
             <Feather name={counselor.icon as any} size={16} color={counselor.color} />
           </View>
           <View style={styles.rowContent}>
-            <Text style={styles.rowLabel}>Default companion</Text>
+            <Text style={styles.rowLabel}>{t("settingsDefaultCounselor")}</Text>
             <Text style={styles.rowValue}>{counselor.name}</Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={C.textSecondary} />
+        </Pressable>
+
+        <View style={styles.rowDivider} />
+
+        <Pressable
+          style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setLanguagePickerVisible(true); }}
+        >
+          <Feather name="globe" size={18} color={C.primary} style={styles.rowIcon} />
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>{t("settingsLanguage")}</Text>
+            <Text style={styles.rowValue}>{languageLabel}</Text>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
         </Pressable>
       </View>
 
-      <Text style={styles.sectionLabel}>ABOUT APC</Text>
+      <Text style={styles.sectionLabel}>{t("settingsAbout")}</Text>
       <View style={styles.section}>
         <View style={styles.disclaimerBox}>
-          <Text style={styles.disclaimerTitle}>Important disclaimer</Text>
+          <Text style={styles.disclaimerTitle}>{t("settingsDisclaimerTitle")}</Text>
+          <Text style={styles.disclaimerText}>{t("settingsDisclaimer1")}</Text>
           <Text style={styles.disclaimerText}>
-            APC is an emotional support tool designed to provide a space for reflection and calming exercises.
+            {t("settingsDisclaimer2NotBold")}
+            <Text style={styles.bold}>{t("settingsDisclaimer2Bold")}</Text>
+            {t("settingsDisclaimer2Rest")}
           </Text>
           <Text style={styles.disclaimerText}>
-            APC is <Text style={styles.bold}>not</Text> a therapist, counselor, or medical professional. It cannot diagnose conditions, provide clinical therapy, or replace professional mental health care.
-          </Text>
-          <Text style={styles.disclaimerText}>
-            If you are in crisis, please call <Text style={styles.bold}>988</Text> (Suicide & Crisis Lifeline) or <Text style={styles.bold}>911</Text> for emergencies.
+            {t("settingsDisclaimer3Pre")}
+            <Text style={styles.bold}>988</Text>
+            {t("settingsDisclaimer3Mid")}
+            <Text style={styles.bold}>911</Text>
+            {t("settingsDisclaimer3End")}
           </Text>
         </View>
 
@@ -140,8 +163,8 @@ export default function SettingsScreen() {
         <View style={styles.row}>
           <Feather name="shield" size={18} color={C.primary} style={styles.rowIcon} />
           <View style={styles.rowContent}>
-            <Text style={styles.rowLabel}>Privacy</Text>
-            <Text style={styles.rowValue}>Data stored locally on device</Text>
+            <Text style={styles.rowLabel}>{t("settingsPrivacy")}</Text>
+            <Text style={styles.rowValue}>{t("settingsPrivacyValue")}</Text>
           </View>
         </View>
       </View>
@@ -151,28 +174,28 @@ export default function SettingsScreen() {
         onPress={handleSignOut}
       >
         <Feather name="log-out" size={18} color="#D0342C" />
-        <Text style={styles.signOutText}>Sign out</Text>
+        <Text style={styles.signOutText}>{t("settingsSignOut")}</Text>
       </Pressable>
 
-      <Text style={styles.version}>APC v1.0 · Emotional support companion</Text>
+      <Text style={styles.version}>{t("settingsVersion")}</Text>
 
       <Modal visible={editingName} animationType="slide" transparent onRequestClose={() => setEditingName(false)}>
         <Pressable style={styles.overlay} onPress={() => setEditingName(false)}>
           <View style={[styles.editSheet, { paddingBottom: insets.bottom + 24 }]}>
             <View style={styles.grabber} />
-            <Text style={styles.editTitle}>Change display name</Text>
+            <Text style={styles.editTitle}>{t("settingsChangeName")}</Text>
             <TextInput
               style={styles.editInput}
               value={displayName}
               onChangeText={setDisplayName}
-              placeholder="Your name"
+              placeholder={t("registerNamePlaceholder")}
               placeholderTextColor={C.textSecondary}
               autoFocus
               maxLength={40}
             />
             <View style={styles.editBtns}>
               <Pressable style={({ pressed }) => [styles.cancelBtn, { opacity: pressed ? 0.7 : 1 }]} onPress={() => setEditingName(false)}>
-                <Text style={styles.cancelBtnText}>Cancel</Text>
+                <Text style={styles.cancelBtnText}>{t("settingsSignOutConfirmCancel")}</Text>
               </Pressable>
               <Pressable style={({ pressed }) => [styles.saveBtn, { opacity: pressed ? 0.88 : 1 }]} onPress={saveName}>
                 <Text style={styles.saveBtnText}>Save</Text>
@@ -186,7 +209,7 @@ export default function SettingsScreen() {
         <Pressable style={styles.overlay} onPress={() => setCounselorPickerVisible(false)}>
           <View style={[styles.pickerSheet, { paddingBottom: insets.bottom + 16 }]}>
             <View style={styles.grabber} />
-            <Text style={styles.editTitle}>Default companion</Text>
+            <Text style={styles.editTitle}>{t("settingsDefaultCounselor")}</Text>
             {COUNSELORS.map((c) => (
               <Pressable
                 key={c.id}
@@ -209,6 +232,36 @@ export default function SettingsScreen() {
                   <Text style={styles.pickerStyle}>{c.style}</Text>
                 </View>
                 {user?.defaultCounselorId === c.id && <Feather name="check" size={18} color={c.color} />}
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+
+      <Modal visible={languagePickerVisible} animationType="slide" transparent onRequestClose={() => setLanguagePickerVisible(false)}>
+        <Pressable style={styles.overlay} onPress={() => setLanguagePickerVisible(false)}>
+          <View style={[styles.editSheet, { paddingBottom: insets.bottom + 24 }]}>
+            <View style={styles.grabber} />
+            <Text style={styles.editTitle}>{t("languagePickerTitle")}</Text>
+            {(["en", "ko"] as const).map((lang) => (
+              <Pressable
+                key={lang}
+                style={({ pressed }) => [
+                  styles.langRow,
+                  language === lang && styles.langRowActive,
+                  { opacity: pressed ? 0.85 : 1 },
+                ]}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setLanguage(lang);
+                  setLanguagePickerVisible(false);
+                }}
+              >
+                <Text style={styles.langFlag}>{lang === "en" ? "🇺🇸" : "🇰🇷"}</Text>
+                <Text style={[styles.langName, language === lang && styles.langNameActive]}>
+                  {lang === "en" ? t("languageEnglish") : t("languageKorean")}
+                </Text>
+                {language === lang && <Feather name="check" size={18} color={C.primary} />}
               </Pressable>
             ))}
           </View>
@@ -446,4 +499,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: C.textSecondary,
   },
+  langRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 14,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    marginBottom: 4,
+  },
+  langRowActive: { backgroundColor: C.inputBg },
+  langFlag: { fontSize: 24 },
+  langName: {
+    flex: 1,
+    fontFamily: "Inter_500Medium",
+    fontSize: 16,
+    color: C.text,
+  },
+  langNameActive: { fontFamily: "Inter_600SemiBold", color: C.primary },
 });

@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
+import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { fetch } from "expo/fetch";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -19,8 +20,9 @@ import MessageBubble, { type Message } from "@/components/MessageBubble";
 import TypingIndicator from "@/components/TypingIndicator";
 import ChatInput from "@/components/ChatInput";
 import CrisisModal from "@/components/CrisisModal";
-import { COUNSELORS, SUGGESTED_PROMPTS, detectCrisis } from "@/constants/counselors";
+import { COUNSELORS, detectCrisis } from "@/constants/counselors";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { getApiUrl } from "@/lib/query-client";
 import Colors from "@/constants/colors";
 
@@ -35,6 +37,7 @@ function uid(): string {
 export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
@@ -46,7 +49,20 @@ export default function ChatScreen() {
 
   const counselor = COUNSELORS.find((c) => c.id === selectedCounselorId) ?? COUNSELORS[0];
   const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const botPad = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const nativeTabs = isLiquidGlassAvailable();
+  const TAB_HEIGHT = Platform.OS === "web" ? 84 : Platform.OS === "ios" ? 49 : 56;
+  const extraBottom = nativeTabs ? 0 : TAB_HEIGHT;
+  const botPad = insets.bottom + extraBottom;
+
+  const suggestedPrompts = [
+    t("suggestedPrompt1"),
+    t("suggestedPrompt2"),
+    t("suggestedPrompt3"),
+    t("suggestedPrompt4"),
+    t("suggestedPrompt5"),
+    t("suggestedPrompt6"),
+  ];
 
   const handleSend = useCallback(async (text: string) => {
     if (isStreaming) return;
@@ -119,17 +135,13 @@ export default function ChatScreen() {
       setShowTyping(false);
       setMessages((prev) => [
         ...prev,
-        {
-          id: uid(),
-          role: "assistant",
-          content: "I'm sorry, I couldn't reach the server. Please check your connection and try again.",
-        },
+        { id: uid(), role: "assistant", content: t("chatError") },
       ]);
     } finally {
       setIsStreaming(false);
       setShowTyping(false);
     }
-  }, [isStreaming, messages, selectedCounselorId]);
+  }, [isStreaming, messages, selectedCounselorId, t]);
 
   const reversed = [...messages].reverse();
   const isEmpty = messages.length === 0;
@@ -163,7 +175,7 @@ export default function ChatScreen() {
       >
         {isEmpty ? (
           <ScrollView
-            contentContainerStyle={styles.emptyContainer}
+            contentContainerStyle={[styles.emptyContainer, { paddingBottom: botPad + 20 }]}
             keyboardShouldPersistTaps="handled"
           >
             <View style={[styles.emptyIconWrap, { backgroundColor: counselor.lightColor }]}>
@@ -171,10 +183,10 @@ export default function ChatScreen() {
             </View>
             <Text style={styles.emptyTitle}>Hi, I'm {counselor.name}</Text>
             <Text style={styles.emptyBody}>{counselor.description}</Text>
-            <Text style={styles.emptyBody2}>What's on your mind?</Text>
+            <Text style={styles.emptyBody2}>{t("chatEmptyBody")}</Text>
 
             <View style={styles.chipList}>
-              {SUGGESTED_PROMPTS.map((p) => (
+              {suggestedPrompts.map((p) => (
                 <Pressable
                   key={p}
                   style={({ pressed }) => [styles.chip, { opacity: pressed ? 0.78 : 1 }]}
@@ -194,12 +206,12 @@ export default function ChatScreen() {
             ListHeaderComponent={showTyping ? <TypingIndicator /> : null}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, { paddingBottom: botPad + 8 }]}
           />
         )}
 
         <View style={{ paddingBottom: botPad }}>
-          <ChatInput onSend={handleSend} disabled={isStreaming} />
+          <ChatInput onSend={handleSend} disabled={isStreaming} placeholder={t("chatPlaceholder")} />
         </View>
       </KeyboardAvoidingView>
 
@@ -218,7 +230,7 @@ export default function ChatScreen() {
         <Pressable style={styles.pickerOverlay} onPress={() => setCounselorPickerVisible(false)}>
           <View style={[styles.pickerSheet, { paddingBottom: insets.bottom + 16 }]}>
             <View style={styles.grabber} />
-            <Text style={styles.pickerTitle}>Choose your companion</Text>
+            <Text style={styles.pickerTitle}>{t("chooseCounselor")}</Text>
             {COUNSELORS.map((c) => (
               <Pressable
                 key={c.id}
@@ -291,11 +303,11 @@ const styles = StyleSheet.create({
   },
   listContent: { paddingVertical: 12 },
   emptyContainer: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 32,
-    paddingBottom: 80,
+    paddingTop: 20,
   },
   emptyIconWrap: {
     width: 72,

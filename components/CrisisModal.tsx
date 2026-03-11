@@ -6,11 +6,11 @@ import {
   Pressable,
   StyleSheet,
   Linking,
-  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
@@ -23,15 +23,16 @@ interface CrisisModalProps {
 
 export default function CrisisModal({ visible, onClose, onGoToCalm }: CrisisModalProps) {
   const insets = useSafeAreaInsets();
+  const { language, t } = useLanguage();
 
-  const call988 = () => {
+  const callCrisisLine = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    Linking.openURL("tel:988");
+    Linking.openURL(language === "ko" ? "tel:1393" : "tel:988");
   };
 
   const callEmergency = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    Linking.openURL("tel:911");
+    Linking.openURL(language === "ko" ? "tel:119" : "tel:911");
   };
 
   return (
@@ -49,37 +50,33 @@ export default function CrisisModal({ visible, onClose, onGoToCalm }: CrisisModa
             <Feather name="heart" size={28} color="#fff" />
           </View>
 
-          <Text style={styles.headline}>You are not alone</Text>
-          <Text style={styles.body}>
-            It sounds like you may be going through something very difficult right now. Please know that support is available.
-          </Text>
+          <Text style={styles.headline}>{t("crisisTitle")}</Text>
+          <Text style={styles.body}>{t("crisisBody")}</Text>
 
           <View style={styles.divider} />
 
-          <Text style={styles.sectionLabel}>IMMEDIATE HELP</Text>
+          <Text style={styles.sectionLabel}>{t("crisisImmediateHelp")}</Text>
 
           <Pressable
             style={({ pressed }) => [styles.emergencyBtn, { opacity: pressed ? 0.88 : 1 }]}
             onPress={callEmergency}
           >
             <Feather name="phone-call" size={20} color="#fff" />
-            <Text style={styles.emergencyBtnText}>Call Emergency Services (911)</Text>
+            <Text style={styles.emergencyBtnText}>{t("crisisCallEmergency")}</Text>
           </Pressable>
 
           <Pressable
             style={({ pressed }) => [styles.crisisBtn, { opacity: pressed ? 0.88 : 1 }]}
-            onPress={call988}
+            onPress={callCrisisLine}
           >
             <Feather name="phone" size={20} color="#fff" />
             <View>
-              <Text style={styles.crisisBtnTitle}>Call or Text 988</Text>
-              <Text style={styles.crisisBtnSub}>Suicide & Crisis Lifeline (US & Canada)</Text>
+              <Text style={styles.crisisBtnTitle}>{t("crisisCall988Title")}</Text>
+              <Text style={styles.crisisBtnSub}>{t("crisisCall988Sub")}</Text>
             </View>
           </Pressable>
 
-          <Text style={styles.encourage}>
-            Please reach out to someone you trust nearby. You deserve care and support.
-          </Text>
+          <Text style={styles.encourage}>{t("crisisEncourage")}</Text>
 
           <View style={styles.actions}>
             <Pressable
@@ -87,20 +84,18 @@ export default function CrisisModal({ visible, onClose, onGoToCalm }: CrisisModa
               onPress={() => { onGoToCalm(); onClose(); }}
             >
               <Feather name="wind" size={16} color={C.secondary} />
-              <Text style={styles.calmBtnText}>Try a calming exercise</Text>
+              <Text style={styles.calmBtnText}>{t("crisisGoCalm")}</Text>
             </Pressable>
 
             <Pressable
               style={({ pressed }) => [styles.closeBtn, { opacity: pressed ? 0.7 : 1 }]}
               onPress={onClose}
             >
-              <Text style={styles.closeBtnText}>Return to chat</Text>
+              <Text style={styles.closeBtnText}>{t("crisisReturn")}</Text>
             </Pressable>
           </View>
 
-          <Text style={styles.disclaimer}>
-            APC is not an emergency service. If you are in immediate danger, please call 911.
-          </Text>
+          <Text style={styles.disclaimer}>{t("crisisDisclaimer")}</Text>
         </View>
       </View>
     </Modal>

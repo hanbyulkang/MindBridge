@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
@@ -23,6 +24,7 @@ const C = Colors.light;
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { signIn } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -64,18 +66,18 @@ export default function LoginScreen() {
           <View style={styles.logoMark}>
             <Text style={styles.logoText}>APC</Text>
           </View>
-          <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Sign in to continue your journey</Text>
+          <Text style={styles.title}>{t("loginTitle")}</Text>
+          <Text style={styles.subtitle}>{t("loginSubtitle")}</Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Email</Text>
+            <Text style={styles.label}>{t("loginEmail")}</Text>
             <View style={styles.inputRow}>
               <Feather name="mail" size={18} color={C.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="you@example.com"
+                placeholder={t("loginEmailPlaceholder")}
                 placeholderTextColor={C.textSecondary}
                 value={email}
                 onChangeText={setEmail}
@@ -89,13 +91,13 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Password</Text>
+            <Text style={styles.label}>{t("loginPassword")}</Text>
             <View style={styles.inputRow}>
               <Feather name="lock" size={18} color={C.textSecondary} style={styles.inputIcon} />
               <TextInput
                 ref={passwordRef}
                 style={[styles.input, styles.inputFlex]}
-                placeholder="Your password"
+                placeholder={t("loginPasswordPlaceholder")}
                 placeholderTextColor={C.textSecondary}
                 value={password}
                 onChangeText={setPassword}
@@ -117,21 +119,19 @@ export default function LoginScreen() {
             {loading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.primaryBtnText}>Sign In</Text>
+              <Text style={styles.primaryBtnText}>{t("loginButton")}</Text>
             )}
           </Pressable>
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Don't have an account?</Text>
+          <Text style={styles.footerText}>{t("loginNoAccount")}</Text>
           <Pressable onPress={() => router.replace("/(auth)/register")}>
-            <Text style={styles.link}>Create one</Text>
+            <Text style={styles.link}>{t("loginCreate")}</Text>
           </Pressable>
         </View>
 
-        <Text style={styles.disclaimer}>
-          APC provides emotional support tools only. It is not a substitute for professional mental health care.
-        </Text>
+        <Text style={styles.disclaimer}>{t("authDisclaimer")}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

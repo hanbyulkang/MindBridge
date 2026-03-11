@@ -7,33 +7,36 @@ import { Ionicons } from "@expo/vector-icons";
 import { Platform, StyleSheet, View } from "react-native";
 import React from "react";
 import Colors from "@/constants/colors";
+import { useLanguage } from "@/context/LanguageContext";
 
 const C = Colors.light;
 
 function NativeTabLayout() {
+  const { t } = useLanguage();
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Home</Label>
+        <Label>{t("tabHome")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="chat">
         <Icon sf={{ default: "bubble.left", selected: "bubble.left.fill" }} />
-        <Label>Chat</Label>
+        <Label>{t("tabChat")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="calm">
         <Icon sf={{ default: "wind", selected: "wind" }} />
-        <Label>Calm</Label>
+        <Label>{t("tabCalm")}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>Profile</Label>
+        <Label>{t("tabProfile")}</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
 
 function ClassicTabLayout() {
+  const { t } = useLanguage();
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
@@ -71,7 +74,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tabHome"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="house" tintColor={color} size={24} />
@@ -83,7 +86,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="chat"
         options={{
-          title: "Chat",
+          title: t("tabChat"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="bubble.left" tintColor={color} size={24} />
@@ -95,7 +98,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="calm"
         options={{
-          title: "Calm",
+          title: t("tabCalm"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="wind" tintColor={color} size={24} />
@@ -107,7 +110,7 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Profile",
+          title: t("tabProfile"),
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="person" tintColor={color} size={24} />

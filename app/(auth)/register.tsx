@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
@@ -23,6 +24,7 @@ const C = Colors.light;
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const { signUp } = useAuth();
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -70,18 +72,18 @@ export default function RegisterScreen() {
           <View style={styles.logoMark}>
             <Text style={styles.logoText}>APC</Text>
           </View>
-          <Text style={styles.title}>Create account</Text>
-          <Text style={styles.subtitle}>A space just for you</Text>
+          <Text style={styles.title}>{t("registerTitle")}</Text>
+          <Text style={styles.subtitle}>{t("registerSubtitle")}</Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Your name</Text>
+            <Text style={styles.label}>{t("registerName")}</Text>
             <View style={styles.inputRow}>
               <Feather name="user" size={18} color={C.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="How should we address you?"
+                placeholder={t("registerNamePlaceholder")}
                 placeholderTextColor={C.textSecondary}
                 value={name}
                 onChangeText={setName}
@@ -93,13 +95,13 @@ export default function RegisterScreen() {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Email</Text>
+            <Text style={styles.label}>{t("loginEmail")}</Text>
             <View style={styles.inputRow}>
               <Feather name="mail" size={18} color={C.textSecondary} style={styles.inputIcon} />
               <TextInput
                 ref={emailRef}
                 style={styles.input}
-                placeholder="you@example.com"
+                placeholder={t("loginEmailPlaceholder")}
                 placeholderTextColor={C.textSecondary}
                 value={email}
                 onChangeText={setEmail}
@@ -113,13 +115,13 @@ export default function RegisterScreen() {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Password</Text>
+            <Text style={styles.label}>{t("loginPassword")}</Text>
             <View style={styles.inputRow}>
               <Feather name="lock" size={18} color={C.textSecondary} style={styles.inputIcon} />
               <TextInput
                 ref={passwordRef}
                 style={[styles.input, styles.inputFlex]}
-                placeholder="At least 6 characters"
+                placeholder={t("registerPasswordPlaceholder")}
                 placeholderTextColor={C.textSecondary}
                 value={password}
                 onChangeText={setPassword}
@@ -141,21 +143,19 @@ export default function RegisterScreen() {
             {loading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.primaryBtnText}>Create Account</Text>
+              <Text style={styles.primaryBtnText}>{t("registerButton")}</Text>
             )}
           </Pressable>
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account?</Text>
+          <Text style={styles.footerText}>{t("registerHasAccount")}</Text>
           <Pressable onPress={() => router.replace("/(auth)/login")}>
-            <Text style={styles.link}>Sign in</Text>
+            <Text style={styles.link}>{t("registerSignIn")}</Text>
           </Pressable>
         </View>
 
-        <Text style={styles.disclaimer}>
-          APC is an emotional support tool, not a substitute for professional mental health care. By creating an account you agree to use it responsibly.
-        </Text>
+        <Text style={styles.disclaimer}>{t("registerDisclaimer")}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

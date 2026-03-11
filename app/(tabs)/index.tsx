@@ -12,22 +12,24 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { COUNSELORS } from "@/constants/counselors";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
 
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const counselor = COUNSELORS.find((c) => c.id === (user?.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
+
+  const greeting = () => {
+    const h = new Date().getHours();
+    if (h < 12) return t("greetingMorning");
+    if (h < 17) return t("greetingAfternoon");
+    return t("greetingEvening");
+  };
 
   const handleQuickAction = (action: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -48,9 +50,9 @@ export default function HomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.greeting}>{getGreeting()},</Text>
+        <Text style={styles.greeting}>{greeting()},</Text>
         <Text style={styles.name}>{user?.displayName ?? "Friend"}</Text>
-        <Text style={styles.tagline}>How are you feeling today?</Text>
+        <Text style={styles.tagline}>{t("howAreYou")}</Text>
       </View>
 
       <Pressable
@@ -61,7 +63,7 @@ export default function HomeScreen() {
           <Feather name={counselor.icon as any} size={24} color={counselor.color} />
         </View>
         <View style={styles.counselorInfo}>
-          <Text style={styles.counselorLabel}>YOUR COMPANION</Text>
+          <Text style={styles.counselorLabel}>{t("yourCompanion")}</Text>
           <Text style={styles.counselorName}>{counselor.name}</Text>
           <Text style={styles.counselorDesc}>{counselor.description}</Text>
         </View>
@@ -70,7 +72,7 @@ export default function HomeScreen() {
         </View>
       </Pressable>
 
-      <Text style={styles.sectionTitle}>What do you need right now?</Text>
+      <Text style={styles.sectionTitle}>{t("quickActionsTitle")}</Text>
 
       <View style={styles.quickGrid}>
         <Pressable
@@ -80,8 +82,8 @@ export default function HomeScreen() {
           <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
             <Feather name="message-circle" size={22} color="#fff" />
           </View>
-          <Text style={styles.quickTitle}>Start chat</Text>
-          <Text style={styles.quickSub}>Talk to your companion</Text>
+          <Text style={styles.quickTitle}>{t("actionStartChat")}</Text>
+          <Text style={styles.quickSub}>{t("actionStartChatSub")}</Text>
         </Pressable>
 
         <Pressable
@@ -91,8 +93,8 @@ export default function HomeScreen() {
           <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
             <Feather name="wind" size={22} color="#fff" />
           </View>
-          <Text style={styles.quickTitle}>Breathing</Text>
-          <Text style={styles.quickSub}>Calm your nervous system</Text>
+          <Text style={styles.quickTitle}>{t("actionBreathing")}</Text>
+          <Text style={styles.quickSub}>{t("actionBreathingSub")}</Text>
         </Pressable>
 
         <Pressable
@@ -102,8 +104,8 @@ export default function HomeScreen() {
           <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
             <Feather name="layers" size={22} color="#fff" />
           </View>
-          <Text style={styles.quickTitle}>Grounding</Text>
-          <Text style={styles.quickSub}>5-4-3-2-1 exercise</Text>
+          <Text style={styles.quickTitle}>{t("actionGrounding")}</Text>
+          <Text style={styles.quickSub}>{t("actionGroundingSub")}</Text>
         </Pressable>
 
         <Pressable
@@ -113,16 +115,14 @@ export default function HomeScreen() {
           <View style={[styles.quickIcon, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
             <Feather name="heart" size={22} color="#fff" />
           </View>
-          <Text style={styles.quickTitle}>Crisis support</Text>
-          <Text style={styles.quickSub}>Resources & hotlines</Text>
+          <Text style={styles.quickTitle}>{t("actionCrisis")}</Text>
+          <Text style={styles.quickSub}>{t("actionCrisisSub")}</Text>
         </Pressable>
       </View>
 
       <View style={styles.infoCard}>
         <Feather name="info" size={16} color={C.primary} style={{ marginTop: 2 }} />
-        <Text style={styles.infoText}>
-          APC provides emotional support tools, not professional mental health care. If you are in crisis, please call 988 or 911.
-        </Text>
+        <Text style={styles.infoText}>{t("homeDisclaimer")}</Text>
       </View>
     </ScrollView>
   );

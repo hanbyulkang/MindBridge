@@ -12,6 +12,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import BreathingExercise from "@/components/BreathingExercise";
 import GroundingExercise from "@/components/GroundingExercise";
+import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
@@ -20,15 +21,24 @@ type Tool = "none" | "breathing" | "grounding";
 
 export default function CalmScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [activeTool, setActiveTool] = useState<Tool>("none");
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : 0;
 
-  const openTool = (t: Tool) => {
+  const openTool = (tool: Tool) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setActiveTool(activeTool === t ? "none" : t);
+    setActiveTool(activeTool === tool ? "none" : tool);
   };
+
+  const reminders = [
+    t("reminder1"),
+    t("reminder2"),
+    t("reminder3"),
+    t("reminder4"),
+    t("reminder5"),
+  ];
 
   return (
     <ScrollView
@@ -40,8 +50,8 @@ export default function CalmScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Calm Tools</Text>
-        <Text style={styles.subtitle}>Simple exercises to ease your mind and body</Text>
+        <Text style={styles.title}>{t("calmTitle")}</Text>
+        <Text style={styles.subtitle}>{t("calmSubtitle")}</Text>
       </View>
 
       <Pressable
@@ -57,8 +67,8 @@ export default function CalmScreen() {
             <Feather name="wind" size={22} color={C.primary} />
           </View>
           <View style={styles.toolInfo}>
-            <Text style={styles.toolName}>Breathing Exercise</Text>
-            <Text style={styles.toolDesc}>Box breathing to calm the nervous system</Text>
+            <Text style={styles.toolName}>{t("breathingName")}</Text>
+            <Text style={styles.toolDesc}>{t("breathingDesc")}</Text>
           </View>
           <Feather
             name={activeTool === "breathing" ? "chevron-up" : "chevron-down"}
@@ -88,8 +98,8 @@ export default function CalmScreen() {
             <Feather name="layers" size={22} color={C.secondary} />
           </View>
           <View style={styles.toolInfo}>
-            <Text style={styles.toolName}>Grounding Exercise</Text>
-            <Text style={styles.toolDesc}>5-4-3-2-1 technique to anchor you in the present</Text>
+            <Text style={styles.toolName}>{t("groundingName")}</Text>
+            <Text style={styles.toolDesc}>{t("groundingDesc")}</Text>
           </View>
           <Feather
             name={activeTool === "grounding" ? "chevron-up" : "chevron-down"}
@@ -107,14 +117,8 @@ export default function CalmScreen() {
       </Pressable>
 
       <View style={styles.calmingPromptsCard}>
-        <Text style={styles.promptsTitle}>Gentle reminders</Text>
-        {[
-          "This feeling will pass.",
-          "You are safe in this moment.",
-          "It's okay to take things one breath at a time.",
-          "You don't have to have it all figured out right now.",
-          "Your feelings are valid.",
-        ].map((p) => (
+        <Text style={styles.promptsTitle}>{t("gentleReminders")}</Text>
+        {reminders.map((p) => (
           <View key={p} style={styles.promptRow}>
             <View style={styles.promptDot} />
             <Text style={styles.promptText}>{p}</Text>
@@ -124,9 +128,7 @@ export default function CalmScreen() {
 
       <View style={styles.noteCard}>
         <Feather name="info" size={15} color={C.primary} style={{ marginTop: 2 }} />
-        <Text style={styles.noteText}>
-          These tools support emotional regulation and relaxation. They are not a substitute for professional mental health care.
-        </Text>
+        <Text style={styles.noteText}>{t("calmDisclaimer")}</Text>
       </View>
     </ScrollView>
   );

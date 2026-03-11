@@ -4,63 +4,34 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  ScrollView,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
 
-const STEPS = [
-  {
-    count: 5,
-    sense: "See",
-    icon: "eye" as const,
-    color: "#5B9FD4",
-    light: "#E8F4F8",
-    prompt: "Name 5 things you can see around you right now.",
-    example: "e.g. a lamp, a window, your hands, a plant, the ceiling",
-  },
-  {
-    count: 4,
-    sense: "Touch",
-    icon: "move" as const,
-    color: "#72B58A",
-    light: "#E8F5EC",
-    prompt: "Name 4 things you can physically feel or touch.",
-    example: "e.g. the chair beneath you, your clothes, the floor, your phone",
-  },
-  {
-    count: 3,
-    sense: "Hear",
-    icon: "headphones" as const,
-    color: "#9485C2",
-    light: "#F0EDF8",
-    prompt: "Name 3 things you can hear right now.",
-    example: "e.g. distant traffic, your breathing, a fan humming",
-  },
-  {
-    count: 2,
-    sense: "Smell",
-    icon: "feather" as const,
-    color: "#E8816E",
-    light: "#FDF0EE",
-    prompt: "Name 2 things you can smell (or scents you like).",
-    example: "e.g. coffee, fresh air, your hand lotion",
-  },
-  {
-    count: 1,
-    sense: "Taste",
-    icon: "coffee" as const,
-    color: "#B08BBD",
-    light: "#F4EEF7",
-    prompt: "Name 1 thing you can taste right now.",
-    example: "e.g. toothpaste, water, a snack",
-  },
+type StepDef = {
+  count: number;
+  icon: "eye" | "move" | "headphones" | "feather" | "coffee";
+  color: string;
+  light: string;
+  senseKey: "groundingSee" | "groundingTouch" | "groundingHear" | "groundingSmell" | "groundingTaste";
+  promptKey: "groundingSeeSub" | "groundingTouchSub" | "groundingHearSub" | "groundingSmellSub" | "groundingTasteSub";
+  exampleKey: "groundingSeeExample" | "groundingTouchExample" | "groundingHearExample" | "groundingSmellExample" | "groundingTasteExample";
+};
+
+const STEP_DEFS: StepDef[] = [
+  { count: 5, icon: "eye", color: "#5B9FD4", light: "#E8F4F8", senseKey: "groundingSee", promptKey: "groundingSeeSub", exampleKey: "groundingSeeExample" },
+  { count: 4, icon: "move", color: "#72B58A", light: "#E8F5EC", senseKey: "groundingTouch", promptKey: "groundingTouchSub", exampleKey: "groundingTouchExample" },
+  { count: 3, icon: "headphones", color: "#9485C2", light: "#F0EDF8", senseKey: "groundingHear", promptKey: "groundingHearSub", exampleKey: "groundingHearExample" },
+  { count: 2, icon: "feather", color: "#E8816E", light: "#FDF0EE", senseKey: "groundingSmell", promptKey: "groundingSmellSub", exampleKey: "groundingSmellExample" },
+  { count: 1, icon: "coffee", color: "#B08BBD", light: "#F4EEF7", senseKey: "groundingTaste", promptKey: "groundingTasteSub", exampleKey: "groundingTasteExample" },
 ];
 
 export default function GroundingExercise() {
+  const { t } = useLanguage();
   const [step, setStep] = useState(-1);
   const [done, setDone] = useState(false);
 
@@ -69,7 +40,7 @@ export default function GroundingExercise() {
 
   const next = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (step < STEPS.length - 1) setStep((s) => s + 1);
+    if (step < STEP_DEFS.length - 1) setStep((s) => s + 1);
     else setDone(true);
   };
 
@@ -79,15 +50,13 @@ export default function GroundingExercise() {
         <View style={[styles.doneIcon, { backgroundColor: "#E8F5EC" }]}>
           <Feather name="check-circle" size={32} color={C.secondary} />
         </View>
-        <Text style={styles.doneTitle}>You did it</Text>
-        <Text style={styles.doneBody}>
-          Take a deep breath. You've just helped your mind reconnect with the present moment. How do you feel?
-        </Text>
+        <Text style={styles.doneTitle}>{t("groundingDoneTitle")}</Text>
+        <Text style={styles.doneBody}>{t("groundingDoneBody")}</Text>
         <Pressable
           style={({ pressed }) => [styles.startBtn, { opacity: pressed ? 0.88 : 1, backgroundColor: C.secondary }]}
           onPress={reset}
         >
-          <Text style={styles.startBtnText}>Go again</Text>
+          <Text style={styles.startBtnText}>{t("groundingGoAgain")}</Text>
         </Pressable>
       </View>
     );
@@ -96,19 +65,17 @@ export default function GroundingExercise() {
   if (step === -1) {
     return (
       <View style={styles.idleContainer}>
-        <Text style={styles.idleTitle}>5-4-3-2-1 Grounding</Text>
-        <Text style={styles.idleBody}>
-          This exercise uses your senses to bring your attention to the present moment — away from anxious thoughts.
-        </Text>
+        <Text style={styles.idleTitle}>{t("groundingTitle")}</Text>
+        <Text style={styles.idleBody}>{t("groundingIntro")}</Text>
         <View style={styles.stepsPreview}>
-          {STEPS.map((s) => (
-            <View key={s.sense} style={styles.previewRow}>
+          {STEP_DEFS.map((s) => (
+            <View key={s.senseKey} style={styles.previewRow}>
               <View style={[styles.previewIcon, { backgroundColor: s.light }]}>
                 <Feather name={s.icon} size={14} color={s.color} />
               </View>
               <Text style={styles.previewText}>
                 <Text style={[styles.previewCount, { color: s.color }]}>{s.count} </Text>
-                things you can {s.sense.toLowerCase()}
+                {t(s.senseKey).toLowerCase()} — {t("groundingThingsYouCan")}
               </Text>
             </View>
           ))}
@@ -117,18 +84,18 @@ export default function GroundingExercise() {
           style={({ pressed }) => [styles.startBtn, { opacity: pressed ? 0.88 : 1, backgroundColor: C.secondary }]}
           onPress={start}
         >
-          <Text style={styles.startBtnText}>Start</Text>
+          <Text style={styles.startBtnText}>{t("groundingStart")}</Text>
         </Pressable>
       </View>
     );
   }
 
-  const current = STEPS[step];
+  const current = STEP_DEFS[step];
 
   return (
     <View style={styles.activeContainer}>
       <View style={styles.progressRow}>
-        {STEPS.map((s, i) => (
+        {STEP_DEFS.map((s, i) => (
           <View
             key={i}
             style={[
@@ -144,17 +111,17 @@ export default function GroundingExercise() {
       </View>
 
       <Text style={[styles.stepCount, { color: current.color }]}>{current.count}</Text>
-      <Text style={styles.stepSense}>things you can {current.sense.toLowerCase()}</Text>
+      <Text style={styles.stepSense}>{t(current.senseKey)}</Text>
 
-      <Text style={styles.stepPrompt}>{current.prompt}</Text>
-      <Text style={styles.stepExample}>{current.example}</Text>
+      <Text style={styles.stepPrompt}>{t(current.promptKey)}</Text>
+      <Text style={styles.stepExample}>{t(current.exampleKey)}</Text>
 
       <View style={styles.actionRow}>
         <Pressable
           style={({ pressed }) => [styles.stopBtn, { opacity: pressed ? 0.7 : 1 }]}
           onPress={reset}
         >
-          <Text style={styles.stopBtnText}>Stop</Text>
+          <Text style={styles.stopBtnText}>{t("groundingStop")}</Text>
         </Pressable>
         <Pressable
           style={({ pressed }) => [
@@ -164,7 +131,7 @@ export default function GroundingExercise() {
           onPress={next}
         >
           <Text style={styles.nextBtnText}>
-            {step < STEPS.length - 1 ? "Next" : "Finish"}
+            {step < STEP_DEFS.length - 1 ? t("groundingNext") : t("groundingFinish")}
           </Text>
           <Feather name="arrow-right" size={16} color="#fff" />
         </Pressable>
@@ -206,6 +173,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 14,
     color: C.text,
+    flex: 1,
   },
   previewCount: { fontFamily: "Inter_700Bold" },
   startBtn: {

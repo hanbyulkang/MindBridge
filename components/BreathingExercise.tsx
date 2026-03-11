@@ -8,21 +8,23 @@ import {
   Easing,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
 
 type Phase = "idle" | "inhale" | "hold" | "exhale" | "done";
 
-const PHASES: { phase: Exclude<Phase, "idle" | "done">; label: string; duration: number }[] = [
-  { phase: "inhale", label: "Breathe in", duration: 4 },
-  { phase: "hold", label: "Hold", duration: 4 },
-  { phase: "exhale", label: "Breathe out", duration: 6 },
+const PHASE_DEFS: { phase: Exclude<Phase, "idle" | "done">; duration: number }[] = [
+  { phase: "inhale", duration: 4 },
+  { phase: "hold", duration: 4 },
+  { phase: "exhale", duration: 6 },
 ];
 
 const CYCLES = 4;
 
 export default function BreathingExercise() {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<Phase>("idle");
   const [phaseIdx, setPhaseIdx] = useState(0);
   const [cycle, setCycle] = useState(0);
@@ -31,6 +33,12 @@ export default function BreathingExercise() {
   const opacity = useRef(new Animated.Value(0.6)).current;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const phaseLabel = (phase: Exclude<Phase, "idle" | "done">) => {
+    if (phase === "inhale") return t("breathingPhaseInhale");
+    if (phase === "hold") return t("breathingPhaseHold");
+    return t("breathingPhaseExhale");
+  };
 
   const clear = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -55,7 +63,7 @@ export default function BreathingExercise() {
 
   useEffect(() => {
     if (status === "idle" || status === "done") return;
-    const ph = PHASES[phaseIdx];
+    const ph = PHASE_DEFS[phaseIdx];
     setCountdown(ph.duration);
     animatePhase(ph.phase, ph.duration);
 
@@ -66,7 +74,7 @@ export default function BreathingExercise() {
     timerRef.current = setTimeout(() => {
       clear();
       const nextIdx = phaseIdx + 1;
-      if (nextIdx < PHASES.length) {
+      if (nextIdx < PHASE_DEFS.length) {
         setPhaseIdx(nextIdx);
       } else {
         const nextCycle = cycle + 1;
@@ -101,7 +109,7 @@ export default function BreathingExercise() {
     setCycle(0);
   };
 
-  const currentPhase = PHASES[phaseIdx];
+  const currentPhase = PHASE_DEFS[phaseIdx];
   const isActive = status !== "idle" && status !== "done";
 
   return (
@@ -116,7 +124,7 @@ export default function BreathingExercise() {
         <View style={styles.circleInner}>
           {isActive && (
             <>
-              <Text style={styles.phaseLabel}>{currentPhase.label}</Text>
+              <Text style={styles.phaseLabel}>{phaseLabel(currentPhase.phase)}</Text>
               <Text style={styles.countdown}>{countdown}</Text>
             </>
           )}
@@ -126,13 +134,15 @@ export default function BreathingExercise() {
       </View>
 
       {isActive && (
-        <Text style={styles.cycleText}>Cycle {cycle + 1} of {CYCLES}</Text>
+        <Text style={styles.cycleText}>
+          {t("breathingCycleLabel")} {cycle + 1} {t("breathingCycleOf")} {CYCLES}
+        </Text>
       )}
       {status === "done" && (
-        <Text style={styles.doneText}>Well done. Take a moment to notice how you feel.</Text>
+        <Text style={styles.doneText}>{t("breathingDoneText")}</Text>
       )}
       {status === "idle" && (
-        <Text style={styles.idleText}>4 cycles • Inhale 4s · Hold 4s · Exhale 6s</Text>
+        <Text style={styles.idleText}>{t("breathingIdleText")}</Text>
       )}
 
       <View style={styles.btns}>
@@ -141,7 +151,9 @@ export default function BreathingExercise() {
             style={({ pressed }) => [styles.startBtn, { opacity: pressed ? 0.88 : 1 }]}
             onPress={start}
           >
-            <Text style={styles.startBtnText}>{status === "done" ? "Again" : "Begin"}</Text>
+            <Text style={styles.startBtnText}>
+              {status === "done" ? t("breathingAgain") : t("breathingBegin")}
+            </Text>
           </Pressable>
         )}
         {isActive && (
@@ -149,7 +161,7 @@ export default function BreathingExercise() {
             style={({ pressed }) => [styles.stopBtn, { opacity: pressed ? 0.7 : 1 }]}
             onPress={reset}
           >
-            <Text style={styles.stopBtnText}>Stop</Text>
+            <Text style={styles.stopBtnText}>{t("breathingStop")}</Text>
           </Pressable>
         )}
       </View>
