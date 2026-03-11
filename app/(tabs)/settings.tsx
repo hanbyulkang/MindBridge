@@ -22,17 +22,17 @@ const C = Colors.light;
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { user, updateProfile, signOut } = useAuth();
+  const { user, updateProfile } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const [editingName, setEditingName] = useState(false);
-  const [displayName, setDisplayName] = useState(user?.displayName ?? "");
+  const [displayName, setDisplayName] = useState(user.displayName);
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
   const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : 0;
 
-  const counselor = COUNSELORS.find((c) => c.id === (user?.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
+  const counselor = COUNSELORS.find((c) => c.id === (user.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
 
   const saveName = async () => {
     if (!displayName.trim()) {
@@ -42,20 +42,6 @@ export default function SettingsScreen() {
     await updateProfile({ displayName: displayName.trim() });
     setEditingName(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  };
-
-  const handleSignOut = () => {
-    Alert.alert(t("settingsSignOutConfirmTitle"), t("settingsSignOutConfirmMessage"), [
-      { text: t("settingsSignOutConfirmCancel"), style: "cancel" },
-      {
-        text: t("settingsSignOut"),
-        style: "destructive",
-        onPress: async () => {
-          await signOut();
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        },
-      },
-    ]);
   };
 
   const languageLabel = language === "ko" ? t("languageKorean") : t("languageEnglish");
@@ -74,12 +60,12 @@ export default function SettingsScreen() {
       <View style={styles.profileCard}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>
-            {(user?.displayName ?? "?")[0].toUpperCase()}
+            {(user.displayName ?? "?")[0].toUpperCase()}
           </Text>
         </View>
         <View>
-          <Text style={styles.profileName}>{user?.displayName}</Text>
-          <Text style={styles.profileEmail}>{user?.email}</Text>
+          <Text style={styles.profileName}>{user.displayName}</Text>
+          <Text style={styles.profileSub}>APC · {t("settingsPrivacyValue")}</Text>
         </View>
       </View>
 
@@ -87,25 +73,15 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <Pressable
           style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
-          onPress={() => { setDisplayName(user?.displayName ?? ""); setEditingName(true); }}
+          onPress={() => { setDisplayName(user.displayName); setEditingName(true); }}
         >
           <Feather name="user" size={18} color={C.primary} style={styles.rowIcon} />
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>{t("settingsDisplayName")}</Text>
-            <Text style={styles.rowValue}>{user?.displayName}</Text>
+            <Text style={styles.rowValue}>{user.displayName}</Text>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
         </Pressable>
-
-        <View style={styles.rowDivider} />
-
-        <View style={styles.row}>
-          <Feather name="mail" size={18} color={C.primary} style={styles.rowIcon} />
-          <View style={styles.rowContent}>
-            <Text style={styles.rowLabel}>{t("settingsEmail")}</Text>
-            <Text style={styles.rowValue}>{user?.email}</Text>
-          </View>
-        </View>
       </View>
 
       <Text style={styles.sectionLabel}>{t("settingsPreferences")}</Text>
@@ -169,14 +145,6 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <Pressable
-        style={({ pressed }) => [styles.signOutBtn, { opacity: pressed ? 0.85 : 1 }]}
-        onPress={handleSignOut}
-      >
-        <Feather name="log-out" size={18} color="#D0342C" />
-        <Text style={styles.signOutText}>{t("settingsSignOut")}</Text>
-      </Pressable>
-
       <Text style={styles.version}>{t("settingsVersion")}</Text>
 
       <Modal visible={editingName} animationType="slide" transparent onRequestClose={() => setEditingName(false)}>
@@ -215,7 +183,7 @@ export default function SettingsScreen() {
                 key={c.id}
                 style={({ pressed }) => [
                   styles.pickerRow,
-                  user?.defaultCounselorId === c.id && styles.pickerRowActive,
+                  user.defaultCounselorId === c.id && styles.pickerRowActive,
                   { opacity: pressed ? 0.85 : 1 },
                 ]}
                 onPress={async () => {
@@ -231,7 +199,7 @@ export default function SettingsScreen() {
                   <Text style={styles.pickerName}>{c.name}</Text>
                   <Text style={styles.pickerStyle}>{c.style}</Text>
                 </View>
-                {user?.defaultCounselorId === c.id && <Feather name="check" size={18} color={c.color} />}
+                {user.defaultCounselorId === c.id && <Feather name="check" size={18} color={c.color} />}
               </Pressable>
             ))}
           </View>
@@ -313,7 +281,7 @@ const styles = StyleSheet.create({
     color: C.text,
     marginBottom: 2,
   },
-  profileEmail: {
+  profileSub: {
     fontFamily: "Inter_400Regular",
     fontSize: 13,
     color: C.textSecondary,
@@ -379,26 +347,12 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   bold: { fontFamily: "Inter_600SemiBold", color: C.text },
-  signOutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#FDE8E8",
-    borderRadius: 16,
-    paddingVertical: 14,
-    marginBottom: 20,
-  },
-  signOutText: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
-    color: "#D0342C",
-  },
   version: {
     fontFamily: "Inter_400Regular",
     fontSize: 12,
     color: C.textSecondary,
     textAlign: "center",
+    marginTop: 4,
   },
   overlay: {
     flex: 1,

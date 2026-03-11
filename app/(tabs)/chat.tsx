@@ -44,7 +44,7 @@ export default function ChatScreen() {
   const [crisisVisible, setCrisisVisible] = useState(false);
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
   const [selectedCounselorId, setSelectedCounselorId] = useState(
-    user?.defaultCounselorId ?? "calm-listener"
+    user.defaultCounselorId ?? "calm-listener"
   );
 
   const counselor = COUNSELORS.find((c) => c.id === selectedCounselorId) ?? COUNSELORS[0];

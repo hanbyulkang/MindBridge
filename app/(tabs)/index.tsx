@@ -22,7 +22,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { t } = useLanguage();
-  const counselor = COUNSELORS.find((c) => c.id === (user?.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
+  const counselor = COUNSELORS.find((c) => c.id === (user.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
 
   const greeting = () => {
     const h = new Date().getHours();
@@ -51,7 +51,7 @@ export default function HomeScreen() {
     >
       <View style={styles.header}>
         <Text style={styles.greeting}>{greeting()},</Text>
-        <Text style={styles.name}>{user?.displayName ?? "Friend"}</Text>
+        <Text style={styles.name}>{user.displayName}</Text>
         <Text style={styles.tagline}>{t("howAreYou")}</Text>
       </View>
 
