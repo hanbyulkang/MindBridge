@@ -66,6 +66,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/summarize", async (req, res) => {
+    try {
+      const { messages, counselorId } = req.body as {
+        messages: { role: string; content: string }[];
+        counselorId?: string;
+      };
+
+      if (!messages || messages.length === 0) {
+        return res.status(400).json({ error: "No messages to summarize" });
+      }
+
+      const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
+
+      const transcript = messages
+        .map((m) => `${m.role === "user" ? "User" : counselor.name}: ${m.content}`)
+        .join("\n");
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [
+          {
+            role: "system",
+            content: `You are a compassionate journaling assistant. Given a conversation transcript between a user and an AI emotional support companion, write a brief, empathetic journal-style summary.
+
+Your response must be valid JSON with exactly two fields:
+- "summary": 2-4 sentences capturing the main themes, emotions, and any progress or insights from the conversation. Write in third-person past tense (e.g. "The user shared..."). Be warm and non-judgmental.
+- "mood": A single word or short phrase (2-3 words max) describing the user's primary emotional state during the conversation. Examples: "anxious", "hopeful", "overwhelmed", "sad", "reflective", "grateful", "tired but coping".
+
+Respond with only the JSON object, no other text.`,
+          },
+          {
+            role: "user",
+            content: `Summarize this conversation:\n\n${transcript}`,
+          },
+        ],
+        max_completion_tokens: 512,
+      });
+
+      const raw = completion.choices[0]?.message?.content ?? "{}";
+      let parsed: { summary: string; mood: string };
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        parsed = { summary: raw, mood: "reflective" };
+      }
+
+      res.json(parsed);
+    } catch (err) {
+      console.error("Summarize error:", err);
+      res.status(500).json({ error: "Could not generate summary" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

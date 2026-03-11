@@ -6,6 +6,7 @@ export const TRANSLATIONS = {
     tabHome: "Home",
     tabChat: "Chat",
     tabCalm: "Calm",
+    tabJournal: "Journal",
     tabProfile: "Profile",
 
     // Greetings
@@ -62,6 +63,9 @@ export const TRANSLATIONS = {
     suggestedPrompt5: "I had a hard day",
     suggestedPrompt6: "I'm anxious about something",
     chatError: "I'm sorry, I couldn't reach the server. Please check your connection and try again.",
+    chatSaveSession: "Save session",
+    chatSaving: "Saving…",
+    chatSavedToast: "Session saved to journal",
 
     // Counselors
     counselorStyleLabel: "Style",
@@ -176,6 +180,21 @@ export const TRANSLATIONS = {
     languagePickerTitle: "Language",
     languageEnglish: "English",
     languageKorean: "한국어",
+
+    // Journal screen
+    journalTitle: "Journal",
+    journalEmpty: "No entries yet",
+    journalEmptyBody: "Save a chat session to start your journal",
+    journalToday: "Today",
+    journalMessages: "messages",
+    journalDeleteEntry: "Delete entry",
+    journalDeleteConfirm: "Delete this journal entry?",
+    journalDeleteConfirmMsg: "This cannot be undone.",
+    journalDeleteConfirmYes: "Delete",
+    journalDeleteConfirmNo: "Cancel",
+    journalWith: "with",
+    journalMonths: "January,February,March,April,May,June,July,August,September,October,November,December",
+    journalDays: "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
   },
 
   ko: {
@@ -183,6 +202,7 @@ export const TRANSLATIONS = {
     tabHome: "홈",
     tabChat: "채팅",
     tabCalm: "안정",
+    tabJournal: "일지",
     tabProfile: "프로필",
 
     // Greetings
@@ -239,6 +259,9 @@ export const TRANSLATIONS = {
     suggestedPrompt5: "힘든 하루였어요",
     suggestedPrompt6: "무언가에 불안해요",
     chatError: "죄송합니다, 서버에 연결할 수 없었습니다. 연결을 확인하고 다시 시도해주세요.",
+    chatSaveSession: "세션 저장",
+    chatSaving: "저장 중…",
+    chatSavedToast: "일지에 저장되었습니다",
 
     // Counselors
     counselorStyleLabel: "스타일",
@@ -353,6 +376,21 @@ export const TRANSLATIONS = {
     languagePickerTitle: "언어",
     languageEnglish: "English",
     languageKorean: "한국어",
+
+    // Journal screen
+    journalTitle: "일지",
+    journalEmpty: "기록이 없습니다",
+    journalEmptyBody: "채팅 세션을 저장해서 일지를 시작해보세요",
+    journalToday: "오늘",
+    journalMessages: "메시지",
+    journalDeleteEntry: "기록 삭제",
+    journalDeleteConfirm: "이 일지 항목을 삭제할까요?",
+    journalDeleteConfirmMsg: "이 작업은 되돌릴 수 없습니다.",
+    journalDeleteConfirmYes: "삭제",
+    journalDeleteConfirmNo: "취소",
+    journalWith: "with",
+    journalMonths: "1월,2월,3월,4월,5월,6월,7월,8월,9월,10월,11월,12월",
+    journalDays: "일,월,화,수,목,금,토",
   },
 } as const;
 

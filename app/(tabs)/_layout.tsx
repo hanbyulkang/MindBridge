@@ -27,6 +27,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "wind", selected: "wind" }} />
         <Label>{t("tabCalm")}</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="journal">
+        <Icon sf={{ default: "book", selected: "book.fill" }} />
+        <Label>{t("tabJournal")}</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
         <Label>{t("tabProfile")}</Label>
@@ -104,6 +108,18 @@ function ClassicTabLayout() {
               <SymbolView name="wind" tintColor={color} size={24} />
             ) : (
               <Ionicons name="leaf-outline" size={24} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="journal"
+        options={{
+          title: t("tabJournal"),
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="book" tintColor={color} size={24} />
+            ) : (
+              <Ionicons name="book-outline" size={24} color={color} />
             ),
         }}
       />

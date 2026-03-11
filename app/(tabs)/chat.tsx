@@ -8,6 +8,7 @@ import {
   Platform,
   ScrollView,
   Modal,
+  Animated,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
@@ -24,6 +25,7 @@ import { COUNSELORS, detectCrisis } from "@/constants/counselors";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getApiUrl } from "@/lib/query-client";
+import { saveSummary, todayDateString } from "@/constants/summaries";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
@@ -43,6 +45,9 @@ export default function ChatScreen() {
   const [showTyping, setShowTyping] = useState(false);
   const [crisisVisible, setCrisisVisible] = useState(false);
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastOpacity = useRef(new Animated.Value(0)).current;
   const [selectedCounselorId, setSelectedCounselorId] = useState(
     user.defaultCounselorId ?? "calm-listener"
   );
@@ -63,6 +68,53 @@ export default function ChatScreen() {
     t("suggestedPrompt5"),
     t("suggestedPrompt6"),
   ];
+
+  const showToast = () => {
+    setToastVisible(true);
+    Animated.sequence([
+      Animated.timing(toastOpacity, { toValue: 1, duration: 250, useNativeDriver: false }),
+      Animated.delay(1800),
+      Animated.timing(toastOpacity, { toValue: 0, duration: 350, useNativeDriver: false }),
+    ]).start(() => setToastVisible(false));
+  };
+
+  const handleSaveSession = useCallback(async () => {
+    if (isSaving || messages.length === 0) return;
+    setIsSaving(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    try {
+      const baseUrl = getApiUrl();
+      const chatHistory = messages.map((m) => ({ role: m.role, content: m.content }));
+      const res = await fetch(`${baseUrl}api/summarize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: chatHistory, counselorId: selectedCounselorId }),
+      });
+
+      if (!res.ok) throw new Error("Summarize failed");
+      const data = await res.json() as { summary: string; mood: string };
+
+      await saveSummary({
+        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        date: todayDateString(),
+        timestamp: Date.now(),
+        counselorId: selectedCounselorId,
+        counselorName: counselor.name,
+        summary: data.summary,
+        mood: data.mood ?? "reflective",
+        messageCount: messages.length,
+      });
+
+      setMessages([]);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showToast();
+    } catch {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      setIsSaving(false);
+    }
+  }, [isSaving, messages, selectedCounselorId, counselor.name]);
 
   const handleSend = useCallback(async (text: string) => {
     if (isStreaming) return;
@@ -159,12 +211,28 @@ export default function ChatScreen() {
         </Pressable>
 
         {messages.length > 0 && (
-          <Pressable
-            style={({ pressed }) => [styles.newChatBtn, { opacity: pressed ? 0.7 : 1 }]}
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setMessages([]); }}
-          >
-            <Feather name="edit-2" size={16} color={C.primary} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.headerBtn,
+                { backgroundColor: isSaving ? C.inputBg : C.tealLight, opacity: pressed ? 0.7 : 1 },
+              ]}
+              onPress={handleSaveSession}
+              disabled={isSaving}
+            >
+              <Feather
+                name={isSaving ? "loader" : "bookmark"}
+                size={16}
+                color={isSaving ? C.textSecondary : C.primary}
+              />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setMessages([]); }}
+            >
+              <Feather name="edit-2" size={16} color={C.primary} />
+            </Pressable>
+          </View>
         )}
       </View>
 
@@ -214,6 +282,13 @@ export default function ChatScreen() {
           <ChatInput onSend={handleSend} disabled={isStreaming} placeholder={t("chatPlaceholder")} />
         </View>
       </KeyboardAvoidingView>
+
+      {toastVisible && (
+        <Animated.View style={[styles.toast, { opacity: toastOpacity, bottom: botPad + 80 }]}>
+          <Feather name="check-circle" size={15} color="#fff" />
+          <Text style={styles.toastText}>{t("chatSavedToast")}</Text>
+        </Animated.View>
+      )}
 
       <CrisisModal
         visible={crisisVisible}
@@ -293,7 +368,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: C.text,
   },
-  newChatBtn: {
+  headerActions: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  headerBtn: {
     width: 36,
     height: 36,
     borderRadius: 12,
@@ -357,6 +436,22 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 13,
     color: C.text,
+  },
+  toast: {
+    position: "absolute",
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#1a1a2e",
+    borderRadius: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+  },
+  toastText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 13,
+    color: "#fff",
   },
   pickerOverlay: {
     flex: 1,
