@@ -18,15 +18,42 @@ IMPORTANT SAFETY GUIDELINES:
 - Always remind users that you are an AI and not a substitute for professional care.
 `;
 
+interface JournalEntry {
+  date: string;
+  mood: string;
+  counselorName: string;
+  summary: string;
+}
+
+function buildJournalContext(entries: JournalEntry[], language: string): string {
+  if (!entries || entries.length === 0) return "";
+  const header = language === "ko"
+    ? "최근 일지 요약 (과거 대화 맥락):\n아래는 사용자의 최근 대화 요약입니다. 이 내용을 참고하여 자연스러운 연속성을 유지하세요. 단, 사용자가 먼저 언급하기 전까지는 직접적으로 참조하지 마세요.\n"
+    : "RECENT JOURNAL CONTEXT:\nThe following are summaries of the user's recent sessions. Use them to maintain continuity, but don't reference them explicitly unless the user brings them up.\n";
+  const lines = entries
+    .slice(0, 7)
+    .map((e) => `[${e.date} · ${e.mood}] ${e.summary}`)
+    .join("\n");
+  return `\n\n${header}${lines}`;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chat", async (req, res) => {
     try {
-      const { messages, counselorId } = req.body as {
+      const { messages, counselorId, language, journalContext } = req.body as {
         messages: { role: string; content: string }[];
         counselorId?: string;
+        language?: string;
+        journalContext?: JournalEntry[];
       };
 
       const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
+
+      const languageInstruction = language === "ko"
+        ? "\n\nIMPORTANT: Always respond in Korean (한국어). Use warm, natural Korean."
+        : "";
+
+      const journalSection = buildJournalContext(journalContext ?? [], language ?? "en");
 
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -36,7 +63,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const stream = await openai.chat.completions.create({
         model: "gpt-5.1",
         messages: [
-          { role: "system", content: counselor.systemPrompt + SAFETY_PREAMBLE },
+          {
+            role: "system",
+            content: counselor.systemPrompt + SAFETY_PREAMBLE + languageInstruction + journalSection,
+          },
           ...messages.map((m) => ({
             role: m.role as "user" | "assistant",
             content: m.content,
@@ -68,9 +98,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/summarize", async (req, res) => {
     try {
-      const { messages, counselorId } = req.body as {
+      const { messages, counselorId, language } = req.body as {
         messages: { role: string; content: string }[];
         counselorId?: string;
+        language?: string;
       };
 
       if (!messages || messages.length === 0) {
@@ -78,28 +109,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
+      const isKorean = language === "ko";
 
       const transcript = messages
         .map((m) => `${m.role === "user" ? "User" : counselor.name}: ${m.content}`)
         .join("\n");
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-5.1",
-        messages: [
-          {
-            role: "system",
-            content: `You are a compassionate journaling assistant. Given a conversation transcript between a user and an AI emotional support companion, write a brief, empathetic journal-style summary.
+      const systemPrompt = isKorean
+        ? `당신은 공감하는 일지 작성 도우미입니다. 사용자와 AI 감정 지원 동반자 사이의 대화 내용을 바탕으로 일지 형식의 요약을 작성하세요.
+
+응답은 반드시 두 필드가 있는 유효한 JSON이어야 합니다:
+- "summary": 대화의 주요 주제, 감정, 통찰을 담은 2-4문장의 한국어 요약. 3인칭 과거형으로 작성 (예: "사용자는...를 공유했습니다"). 따뜻하고 비판 없이 작성하세요.
+- "mood": 대화 중 사용자의 주요 감정 상태를 나타내는 단어나 짧은 한국어 구절 (예: "불안함", "희망적", "지쳐있지만 버팀", "성찰적").
+
+JSON 객체만 응답하고 다른 텍스트는 포함하지 마세요.`
+        : `You are a compassionate journaling assistant. Given a conversation transcript between a user and an AI emotional support companion, write a brief, empathetic journal-style summary.
 
 Your response must be valid JSON with exactly two fields:
 - "summary": 2-4 sentences capturing the main themes, emotions, and any progress or insights from the conversation. Write in third-person past tense (e.g. "The user shared..."). Be warm and non-judgmental.
-- "mood": A single word or short phrase (2-3 words max) describing the user's primary emotional state during the conversation. Examples: "anxious", "hopeful", "overwhelmed", "sad", "reflective", "grateful", "tired but coping".
+- "mood": A single word or short phrase (2-3 words max) describing the user's primary emotional state. Examples: "anxious", "hopeful", "overwhelmed", "sad", "reflective", "grateful", "tired but coping".
 
-Respond with only the JSON object, no other text.`,
-          },
-          {
-            role: "user",
-            content: `Summarize this conversation:\n\n${transcript}`,
-          },
+Respond with only the JSON object, no other text.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: isKorean ? `이 대화를 요약하세요:\n\n${transcript}` : `Summarize this conversation:\n\n${transcript}` },
         ],
         max_completion_tokens: 512,
       });
@@ -109,7 +145,7 @@ Respond with only the JSON object, no other text.`,
       try {
         parsed = JSON.parse(raw);
       } catch {
-        parsed = { summary: raw, mood: "reflective" };
+        parsed = { summary: raw, mood: isKorean ? "성찰적" : "reflective" };
       }
 
       res.json(parsed);

@@ -13,10 +13,21 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import OnboardingModal from "@/components/OnboardingModal";
 
 SplashScreen.preventAutoHideAsync();
+
+function AppGate({ children }: { children: React.ReactNode }) {
+  const { isOnboarded, completeOnboarding } = useAuth();
+  return (
+    <>
+      {children}
+      <OnboardingModal visible={!isOnboarded} onComplete={completeOnboarding} />
+    </>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -41,10 +52,12 @@ export default function RootLayout() {
           <KeyboardProvider>
             <LanguageProvider>
               <AuthProvider>
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="+not-found" />
-                </Stack>
+                <AppGate>
+                  <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="+not-found" />
+                  </Stack>
+                </AppGate>
               </AuthProvider>
             </LanguageProvider>
           </KeyboardProvider>

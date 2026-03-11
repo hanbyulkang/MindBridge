@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
+import { useFocusEffect } from "expo-router";
 import { fetch } from "expo/fetch";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -25,10 +26,18 @@ import { COUNSELORS, detectCrisis } from "@/constants/counselors";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getApiUrl } from "@/lib/query-client";
-import { saveSummary, todayDateString } from "@/constants/summaries";
+import { loadSummaries, saveSummary, todayDateString } from "@/constants/summaries";
+import type { TranslationKey } from "@/constants/translations";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
+
+const COUNSELOR_KEYS: Record<string, { name: TranslationKey; desc: TranslationKey }> = {
+  "calm-listener": { name: "calmListenerName", desc: "calmListenerDesc" },
+  "action-coach": { name: "actionCoachName", desc: "actionCoachDesc" },
+  "reframer": { name: "reframerName", desc: "reframerDesc" },
+  "motivator": { name: "motivatorName", desc: "motivatorDesc" },
+};
 
 let messageCounter = 0;
 function uid(): string {
@@ -39,7 +48,7 @@ function uid(): string {
 export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
@@ -47,18 +56,28 @@ export default function ChatScreen() {
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
+  const [journalEntries, setJournalEntries] = useState<any[]>([]);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const [selectedCounselorId, setSelectedCounselorId] = useState(
     user.defaultCounselorId ?? "calm-listener"
   );
 
   const counselor = COUNSELORS.find((c) => c.id === selectedCounselorId) ?? COUNSELORS[0];
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const counselorKeys = COUNSELOR_KEYS[selectedCounselorId] ?? COUNSELOR_KEYS["calm-listener"];
+  const translatedName = t(counselorKeys.name);
+  const translatedDesc = t(counselorKeys.desc);
 
+  const topPad = Platform.OS === "web" ? 67 : insets.top;
   const nativeTabs = isLiquidGlassAvailable();
   const TAB_HEIGHT = Platform.OS === "web" ? 84 : Platform.OS === "ios" ? 49 : 56;
   const extraBottom = nativeTabs ? 0 : TAB_HEIGHT;
   const botPad = insets.bottom + extraBottom;
+
+  useFocusEffect(
+    useCallback(() => {
+      loadSummaries().then((s) => setJournalEntries(s.slice(0, 7)));
+    }, [])
+  );
 
   const suggestedPrompts = [
     t("suggestedPrompt1"),
@@ -89,7 +108,11 @@ export default function ChatScreen() {
       const res = await fetch(`${baseUrl}api/summarize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: chatHistory, counselorId: selectedCounselorId }),
+        body: JSON.stringify({
+          messages: chatHistory,
+          counselorId: selectedCounselorId,
+          language,
+        }),
       });
 
       if (!res.ok) throw new Error("Summarize failed");
@@ -100,12 +123,14 @@ export default function ChatScreen() {
         date: todayDateString(),
         timestamp: Date.now(),
         counselorId: selectedCounselorId,
-        counselorName: counselor.name,
+        counselorName: translatedName,
         summary: data.summary,
-        mood: data.mood ?? "reflective",
+        mood: data.mood ?? (language === "ko" ? "성찰적" : "reflective"),
         messageCount: messages.length,
       });
 
+      const updated = await loadSummaries();
+      setJournalEntries(updated.slice(0, 7));
       setMessages([]);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast();
@@ -114,7 +139,7 @@ export default function ChatScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [isSaving, messages, selectedCounselorId, counselor.name]);
+  }, [isSaving, messages, selectedCounselorId, language, translatedName]);
 
   const handleSend = useCallback(async (text: string) => {
     if (isStreaming) return;
@@ -142,7 +167,12 @@ export default function ChatScreen() {
           "Content-Type": "application/json",
           Accept: "text/event-stream",
         },
-        body: JSON.stringify({ messages: chatHistory, counselorId: selectedCounselorId }),
+        body: JSON.stringify({
+          messages: chatHistory,
+          counselorId: selectedCounselorId,
+          language,
+          journalContext: journalEntries,
+        }),
       });
 
       if (!response.ok) throw new Error("Failed to get response");
@@ -193,7 +223,7 @@ export default function ChatScreen() {
       setIsStreaming(false);
       setShowTyping(false);
     }
-  }, [isStreaming, messages, selectedCounselorId, t]);
+  }, [isStreaming, messages, selectedCounselorId, language, journalEntries, t]);
 
   const reversed = [...messages].reverse();
   const isEmpty = messages.length === 0;
@@ -206,7 +236,7 @@ export default function ChatScreen() {
           onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setCounselorPickerVisible(true); }}
         >
           <View style={[styles.pillDot, { backgroundColor: counselor.color }]} />
-          <Text style={styles.counselorPillName}>{counselor.name}</Text>
+          <Text style={styles.counselorPillName}>{translatedName}</Text>
           <Feather name="chevron-down" size={14} color={C.textSecondary} />
         </Pressable>
 
@@ -249,8 +279,10 @@ export default function ChatScreen() {
             <View style={[styles.emptyIconWrap, { backgroundColor: counselor.lightColor }]}>
               <Feather name={counselor.icon as any} size={32} color={counselor.color} />
             </View>
-            <Text style={styles.emptyTitle}>Hi, I'm {counselor.name}</Text>
-            <Text style={styles.emptyBody}>{counselor.description}</Text>
+            <Text style={styles.emptyTitle}>
+              {language === "ko" ? `안녕하세요, 저는 ${translatedName}입니다` : `Hi, I'm ${translatedName}`}
+            </Text>
+            <Text style={styles.emptyBody}>{translatedDesc}</Text>
             <Text style={styles.emptyBody2}>{t("chatEmptyBody")}</Text>
 
             <View style={styles.chipList}>
@@ -306,32 +338,35 @@ export default function ChatScreen() {
           <View style={[styles.pickerSheet, { paddingBottom: insets.bottom + 16 }]}>
             <View style={styles.grabber} />
             <Text style={styles.pickerTitle}>{t("chooseCounselor")}</Text>
-            {COUNSELORS.map((c) => (
-              <Pressable
-                key={c.id}
-                style={({ pressed }) => [
-                  styles.pickerRow,
-                  selectedCounselorId === c.id && styles.pickerRowActive,
-                  { opacity: pressed ? 0.85 : 1 },
-                ]}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setSelectedCounselorId(c.id);
-                  setCounselorPickerVisible(false);
-                }}
-              >
-                <View style={[styles.pickerIcon, { backgroundColor: c.lightColor }]}>
-                  <Feather name={c.icon as any} size={20} color={c.color} />
-                </View>
-                <View style={styles.pickerInfo}>
-                  <Text style={styles.pickerName}>{c.name}</Text>
-                  <Text style={styles.pickerStyle}>{c.style}</Text>
-                </View>
-                {selectedCounselorId === c.id && (
-                  <Feather name="check" size={18} color={c.color} />
-                )}
-              </Pressable>
-            ))}
+            {COUNSELORS.map((c) => {
+              const keys = COUNSELOR_KEYS[c.id] ?? COUNSELOR_KEYS["calm-listener"];
+              return (
+                <Pressable
+                  key={c.id}
+                  style={({ pressed }) => [
+                    styles.pickerRow,
+                    selectedCounselorId === c.id && styles.pickerRowActive,
+                    { opacity: pressed ? 0.85 : 1 },
+                  ]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelectedCounselorId(c.id);
+                    setCounselorPickerVisible(false);
+                  }}
+                >
+                  <View style={[styles.pickerIcon, { backgroundColor: c.lightColor }]}>
+                    <Feather name={c.icon as any} size={20} color={c.color} />
+                  </View>
+                  <View style={styles.pickerInfo}>
+                    <Text style={styles.pickerName}>{t(keys.name)}</Text>
+                    <Text style={styles.pickerStyle}>{t(keys.desc)}</Text>
+                  </View>
+                  {selectedCounselorId === c.id && (
+                    <Feather name="check" size={18} color={c.color} />
+                  )}
+                </Pressable>
+              );
+            })}
           </View>
         </Pressable>
       </Modal>

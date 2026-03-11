@@ -181,6 +181,12 @@ export const TRANSLATIONS = {
     languageEnglish: "English",
     languageKorean: "한국어",
 
+    // Onboarding
+    onboardingTitle: "What should we call you?",
+    onboardingSubtitle: "We'll use your name to personalise your experience with APC.",
+    onboardingButton: "Get Started",
+    onboardingSkip: "Skip",
+
     // Journal screen
     journalTitle: "Journal",
     journalEmpty: "No entries yet",
@@ -376,6 +382,12 @@ export const TRANSLATIONS = {
     languagePickerTitle: "언어",
     languageEnglish: "English",
     languageKorean: "한국어",
+
+    // Onboarding
+    onboardingTitle: "어떻게 불러드릴까요?",
+    onboardingSubtitle: "이름을 입력하면 APC가 더 개인화된 경험을 제공해드릴게요.",
+    onboardingButton: "시작하기",
+    onboardingSkip: "건너뛰기",
 
     // Journal screen
     journalTitle: "일지",
