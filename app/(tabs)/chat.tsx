@@ -306,7 +306,7 @@ export default function ChatScreen() {
             ListHeaderComponent={showTyping ? <TypingIndicator /> : null}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[styles.listContent, { paddingBottom: botPad + 8 }]}
+            contentContainerStyle={[styles.listContent, { paddingTop: botPad + 8 }]}
           />
         )}
 
