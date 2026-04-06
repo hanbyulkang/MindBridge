@@ -69,16 +69,16 @@ export const TRANSLATIONS = {
 
     // Counselors
     counselorStyleLabel: "Style",
-    calmListenerName: "Emma",
+    calmListenerName: "Nora",
     calmListenerDesc: "Reflective, validating, and gently present",
     calmListenerStyle: "Warm & Reflective",
-    actionCoachName: "Jake",
+    actionCoachName: "Eli",
     actionCoachDesc: "Practical, structured, and solution-focused",
     actionCoachStyle: "Practical & Clear",
-    reframerName: "Mia",
+    reframerName: "Sage",
     reframerDesc: "Helps shift perspective to find new meaning",
     reframerStyle: "Perspective-Shifting",
-    motivatorName: "Leo",
+    motivatorName: "Finn",
     motivatorDesc: "Encouraging, energizing, and forward-looking",
     motivatorStyle: "Hopeful & Energizing",
 
@@ -271,16 +271,16 @@ export const TRANSLATIONS = {
 
     // Counselors
     counselorStyleLabel: "스타일",
-    calmListenerName: "Emma",
+    calmListenerName: "Nora",
     calmListenerDesc: "반영적이고, 인정해주며, 부드럽게 함께함",
     calmListenerStyle: "따뜻하고 공감적",
-    actionCoachName: "Jake",
+    actionCoachName: "Eli",
     actionCoachDesc: "실용적이고, 체계적이며, 해결책 중심",
     actionCoachStyle: "실용적이고 명확함",
-    reframerName: "Mia",
+    reframerName: "Sage",
     reframerDesc: "새로운 의미를 찾도록 관점 전환을 도움",
     reframerStyle: "관점 전환",
-    motivatorName: "Leo",
+    motivatorName: "Finn",
     motivatorDesc: "격려적이고, 활력을 주며, 미래지향적",
     motivatorStyle: "희망적이고 활기차",
 
