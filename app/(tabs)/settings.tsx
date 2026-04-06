@@ -65,7 +65,7 @@ export default function SettingsScreen() {
         </View>
         <View>
           <Text style={styles.profileName}>{user.displayName}</Text>
-          <Text style={styles.profileSub}>APC · {t("settingsPrivacyValue")}</Text>
+          <Text style={styles.profileSub}>Solace · {t("settingsPrivacyValue")}</Text>
         </View>
       </View>
 
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
-  rowIcon: { width: 24, textAlign: "center" },
+  rowIcon: { width: 32, textAlign: "center" },
   rowIconWrap: {
     width: 32,
     height: 32,

@@ -26,7 +26,7 @@ export const TRANSLATIONS = {
     actionGroundingSub: "5-4-3-2-1 exercise",
     actionCrisis: "Crisis support",
     actionCrisisSub: "Resources & hotlines",
-    homeDisclaimer: "APC provides emotional support tools, not professional mental health care. If you are in crisis, please call 988 or 911.",
+    homeDisclaimer: "Solace provides emotional support tools, not professional mental health care. If you are in crisis, please call 988 or 911.",
 
     // Auth
     loginTitle: "Welcome back",
@@ -38,7 +38,7 @@ export const TRANSLATIONS = {
     loginButton: "Sign In",
     loginNoAccount: "Don't have an account?",
     loginCreate: "Create one",
-    authDisclaimer: "APC provides emotional support tools only. It is not a substitute for professional mental health care.",
+    authDisclaimer: "Solace provides emotional support tools only. It is not a substitute for professional mental health care.",
 
     registerTitle: "Create account",
     registerSubtitle: "A space just for you",
@@ -48,7 +48,7 @@ export const TRANSLATIONS = {
     registerButton: "Create Account",
     registerHasAccount: "Already have an account?",
     registerSignIn: "Sign in",
-    registerDisclaimer: "APC is an emotional support tool, not a substitute for professional mental health care. By creating an account you agree to use it responsibly.",
+    registerDisclaimer: "Solace is an emotional support tool, not a substitute for professional mental health care. By creating an account you agree to use it responsibly.",
 
     // Chat screen
     chatHeader: "Chat",
@@ -69,16 +69,16 @@ export const TRANSLATIONS = {
 
     // Counselors
     counselorStyleLabel: "Style",
-    calmListenerName: "Calm Listener",
+    calmListenerName: "Emma",
     calmListenerDesc: "Reflective, validating, and gently present",
     calmListenerStyle: "Warm & Reflective",
-    actionCoachName: "Action Coach",
+    actionCoachName: "Jake",
     actionCoachDesc: "Practical, structured, and solution-focused",
     actionCoachStyle: "Practical & Clear",
-    reframerName: "Reframer",
+    reframerName: "Mia",
     reframerDesc: "Helps shift perspective to find new meaning",
     reframerStyle: "Perspective-Shifting",
-    motivatorName: "Motivator",
+    motivatorName: "Leo",
     motivatorDesc: "Encouraging, energizing, and forward-looking",
     motivatorStyle: "Hopeful & Energizing",
 
@@ -146,7 +146,7 @@ export const TRANSLATIONS = {
     crisisEncourage: "Please reach out to someone you trust nearby. You deserve care and support.",
     crisisGoCalm: "Try a calming exercise",
     crisisReturn: "Return to chat",
-    crisisDisclaimer: "APC is not an emergency service. If you are in immediate danger, please call 911.",
+    crisisDisclaimer: "Solace is not an emergency service. If you are in immediate danger, please call 911.",
 
     // Settings
     settingsTitle: "Profile",
@@ -155,10 +155,10 @@ export const TRANSLATIONS = {
     settingsEmail: "Email",
     settingsPreferences: "PREFERENCES",
     settingsDefaultCounselor: "Default companion",
-    settingsAbout: "ABOUT APC",
+    settingsAbout: "ABOUT SOLACE",
     settingsDisclaimerTitle: "Important disclaimer",
-    settingsDisclaimer1: "APC is an emotional support tool designed to provide a space for reflection and calming exercises.",
-    settingsDisclaimer2NotBold: "APC is ",
+    settingsDisclaimer1: "Solace is an emotional support tool designed to provide a space for reflection and calming exercises.",
+    settingsDisclaimer2NotBold: "Solace is ",
     settingsDisclaimer2Bold: "not",
     settingsDisclaimer2Rest: " a therapist, counselor, or medical professional. It cannot diagnose conditions, provide clinical therapy, or replace professional mental health care.",
     settingsDisclaimer3Pre: "If you are in crisis, please call ",
@@ -170,7 +170,7 @@ export const TRANSLATIONS = {
     settingsSignOutConfirmTitle: "Sign out",
     settingsSignOutConfirmMessage: "Are you sure you want to sign out?",
     settingsSignOutConfirmCancel: "Cancel",
-    settingsVersion: "APC v1.0 · Emotional support companion",
+    settingsVersion: "Solace v1.0 · Your emotional support companion",
     settingsChangeName: "Change display name",
     settingsNameRequired: "Name required",
     settingsNameRequiredMsg: "Please enter a name.",
@@ -183,7 +183,7 @@ export const TRANSLATIONS = {
 
     // Onboarding
     onboardingTitle: "What should we call you?",
-    onboardingSubtitle: "We'll use your name to personalise your experience with APC.",
+    onboardingSubtitle: "We'll use your name to personalise your experience with Solace.",
     onboardingButton: "Get Started",
     onboardingSkip: "Skip",
 
@@ -228,7 +228,7 @@ export const TRANSLATIONS = {
     actionGroundingSub: "5-4-3-2-1 연습",
     actionCrisis: "위기 지원",
     actionCrisisSub: "자원 및 핫라인",
-    homeDisclaimer: "APC는 감정 지원 도구를 제공하며, 전문적인 정신 건강 치료를 대체하지 않습니다. 위기 상황이라면 988 또는 119에 전화하세요.",
+    homeDisclaimer: "Solace는 감정 지원 도구를 제공하며, 전문적인 정신 건강 치료를 대체하지 않습니다. 위기 상황이라면 988 또는 119에 전화하세요.",
 
     // Auth
     loginTitle: "다시 오셨군요",
@@ -240,7 +240,7 @@ export const TRANSLATIONS = {
     loginButton: "로그인",
     loginNoAccount: "계정이 없으신가요?",
     loginCreate: "만들기",
-    authDisclaimer: "APC는 감정 지원 도구만 제공합니다. 전문적인 정신 건강 치료를 대체하지 않습니다.",
+    authDisclaimer: "Solace는 감정 지원 도구만 제공합니다. 전문적인 정신 건강 치료를 대체하지 않습니다.",
 
     registerTitle: "계정 만들기",
     registerSubtitle: "당신만을 위한 공간",
@@ -250,7 +250,7 @@ export const TRANSLATIONS = {
     registerButton: "계정 만들기",
     registerHasAccount: "이미 계정이 있으신가요?",
     registerSignIn: "로그인",
-    registerDisclaimer: "APC는 감정 지원 도구이며, 전문적인 정신 건강 치료를 대체하지 않습니다. 계정 생성 시 책임감 있는 사용에 동의하게 됩니다.",
+    registerDisclaimer: "Solace는 감정 지원 도구이며, 전문적인 정신 건강 치료를 대체하지 않습니다. 계정 생성 시 책임감 있는 사용에 동의하게 됩니다.",
 
     // Chat screen
     chatHeader: "채팅",
@@ -271,16 +271,16 @@ export const TRANSLATIONS = {
 
     // Counselors
     counselorStyleLabel: "스타일",
-    calmListenerName: "조용한 경청자",
+    calmListenerName: "Emma",
     calmListenerDesc: "반영적이고, 인정해주며, 부드럽게 함께함",
     calmListenerStyle: "따뜻하고 공감적",
-    actionCoachName: "실천 코치",
+    actionCoachName: "Jake",
     actionCoachDesc: "실용적이고, 체계적이며, 해결책 중심",
     actionCoachStyle: "실용적이고 명확함",
-    reframerName: "리프레이머",
+    reframerName: "Mia",
     reframerDesc: "새로운 의미를 찾도록 관점 전환을 도움",
     reframerStyle: "관점 전환",
-    motivatorName: "동기부여자",
+    motivatorName: "Leo",
     motivatorDesc: "격려적이고, 활력을 주며, 미래지향적",
     motivatorStyle: "희망적이고 활기차",
 
@@ -348,7 +348,7 @@ export const TRANSLATIONS = {
     crisisEncourage: "가까이 있는 믿을 수 있는 사람에게 연락하세요. 당신은 돌봄과 지원을 받을 자격이 있습니다.",
     crisisGoCalm: "안정 운동 해보기",
     crisisReturn: "채팅으로 돌아가기",
-    crisisDisclaimer: "APC는 긴급 서비스가 아닙니다. 즉각적인 위험에 처해 있다면 119에 전화하세요.",
+    crisisDisclaimer: "Solace는 긴급 서비스가 아닙니다. 즉각적인 위험에 처해 있다면 119에 전화하세요.",
 
     // Settings
     settingsTitle: "프로필",
@@ -357,10 +357,10 @@ export const TRANSLATIONS = {
     settingsEmail: "이메일",
     settingsPreferences: "환경 설정",
     settingsDefaultCounselor: "기본 동반자",
-    settingsAbout: "APC 정보",
+    settingsAbout: "Solace 정보",
     settingsDisclaimerTitle: "중요한 고지사항",
-    settingsDisclaimer1: "APC는 성찰과 안정 운동을 위한 공간을 제공하는 감정 지원 도구입니다.",
-    settingsDisclaimer2NotBold: "APC는 치료사, 상담사 또는 의료 전문가가 ",
+    settingsDisclaimer1: "Solace는 성찰과 안정 운동을 위한 공간을 제공하는 감정 지원 도구입니다.",
+    settingsDisclaimer2NotBold: "Solace는 치료사, 상담사 또는 의료 전문가가 ",
     settingsDisclaimer2Bold: "아닙니다",
     settingsDisclaimer2Rest: ". 진단, 임상 치료를 제공하거나 전문적인 정신 건강 치료를 대체할 수 없습니다.",
     settingsDisclaimer3Pre: "위기 상황이라면 ",
@@ -372,7 +372,7 @@ export const TRANSLATIONS = {
     settingsSignOutConfirmTitle: "로그아웃",
     settingsSignOutConfirmMessage: "정말 로그아웃 하시겠어요?",
     settingsSignOutConfirmCancel: "취소",
-    settingsVersion: "APC v1.0 · 감정 지원 동반자",
+    settingsVersion: "Solace v1.0 · 감정 지원 동반자",
     settingsChangeName: "표시 이름 변경",
     settingsNameRequired: "이름 필요",
     settingsNameRequiredMsg: "이름을 입력해주세요.",
@@ -385,7 +385,7 @@ export const TRANSLATIONS = {
 
     // Onboarding
     onboardingTitle: "어떻게 불러드릴까요?",
-    onboardingSubtitle: "이름을 입력하면 APC가 더 개인화된 경험을 제공해드릴게요.",
+    onboardingSubtitle: "이름을 입력하면 Solace가 더 개인화된 경험을 제공해드릴게요.",
     onboardingButton: "시작하기",
     onboardingSkip: "건너뛰기",
 
