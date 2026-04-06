@@ -9,6 +9,7 @@ import {
   Alert,
   Platform,
   Modal,
+  KeyboardAvoidingView,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -146,10 +147,13 @@ export default function SettingsScreen() {
 
       <Text style={styles.version}>{t("settingsVersion")}</Text>
 
-      <Modal visible={editingName} animationType="slide" transparent onRequestClose={() => setEditingName(false)}>
-        <Pressable style={styles.overlay} onPress={() => setEditingName(false)}>
-          <View style={[styles.editSheet, { paddingBottom: insets.bottom + 24 }]}>
-            <View style={styles.grabber} />
+      <Modal visible={editingName} animationType="fade" transparent onRequestClose={() => setEditingName(false)}>
+        <KeyboardAvoidingView
+          style={styles.centeredOverlay}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setEditingName(false)} />
+          <View style={styles.centeredCard}>
             <Text style={styles.editTitle}>{t("settingsChangeName")}</Text>
             <TextInput
               style={styles.editInput}
@@ -159,6 +163,8 @@ export default function SettingsScreen() {
               placeholderTextColor={C.textSecondary}
               autoFocus
               maxLength={40}
+              returnKeyType="done"
+              onSubmitEditing={saveName}
             />
             <View style={styles.editBtns}>
               <Pressable style={({ pressed }) => [styles.cancelBtn, { opacity: pressed ? 0.7 : 1 }]} onPress={() => setEditingName(false)}>
@@ -169,7 +175,7 @@ export default function SettingsScreen() {
               </Pressable>
             </View>
           </View>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
 
       <Modal visible={counselorPickerVisible} animationType="slide" transparent onRequestClose={() => setCounselorPickerVisible(false)}>
@@ -330,6 +336,25 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
     justifyContent: "flex-end",
+  },
+  centeredOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+  centeredCard: {
+    backgroundColor: C.card,
+    borderRadius: 24,
+    padding: 24,
+    width: "100%",
+    gap: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 24,
+    elevation: 8,
   },
   editSheet: {
     backgroundColor: C.card,

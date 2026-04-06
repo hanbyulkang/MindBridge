@@ -273,6 +273,7 @@ export default function ChatScreen() {
       >
         {isEmpty ? (
           <ScrollView
+            style={styles.flex}
             contentContainerStyle={[styles.emptyContainer, { paddingBottom: botPad + 20 }]}
             keyboardShouldPersistTaps="handled"
           >
