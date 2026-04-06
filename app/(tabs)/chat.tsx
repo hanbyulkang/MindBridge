@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
-import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { useFocusEffect } from "expo-router";
 import { fetch } from "expo/fetch";
 import { Feather } from "@expo/vector-icons";
@@ -68,10 +67,8 @@ export default function ChatScreen() {
   const translatedDesc = t(counselorKeys.desc);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const nativeTabs = isLiquidGlassAvailable();
   const TAB_HEIGHT = Platform.OS === "web" ? 84 : Platform.OS === "ios" ? 49 : 56;
-  const extraBottom = nativeTabs ? 0 : TAB_HEIGHT;
-  const botPad = insets.bottom + extraBottom;
+  const botPad = insets.bottom + TAB_HEIGHT;
 
   useFocusEffect(
     useCallback(() => {
