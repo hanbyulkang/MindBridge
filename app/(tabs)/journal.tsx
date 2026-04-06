@@ -169,48 +169,53 @@ export default function JournalScreen() {
           </View>
 
           <View style={styles.grid}>
-            {cells.map((day, i) => {
-              if (!day) return <View key={`empty-${i}`} style={styles.cell} />;
-              const ds = dateStr(year, month, day);
-              const hasEntry = !!entriesByDate[ds];
-              const isToday = ds === todayStr;
-              const entryColors = hasEntry
-                ? entriesByDate[ds].map((e) => getMoodColor(e.mood))
-                : [];
+            {Array.from({ length: Math.ceil(cells.length / 7) }, (_, wi) => (
+              <View key={wi} style={styles.weekRow}>
+                {cells.slice(wi * 7, wi * 7 + 7).map((day, di) => {
+                  const i = wi * 7 + di;
+                  if (!day) return <View key={`empty-${i}`} style={styles.cell} />;
+                  const ds = dateStr(year, month, day);
+                  const hasEntry = !!entriesByDate[ds];
+                  const isToday = ds === todayStr;
+                  const entryColors = hasEntry
+                    ? entriesByDate[ds].map((e) => getMoodColor(e.mood))
+                    : [];
 
-              return (
-                <Pressable
-                  key={ds}
-                  style={({ pressed }) => [
-                    styles.cell,
-                    isToday && styles.cellToday,
-                    hasEntry && styles.cellHasEntry,
-                    { opacity: pressed && hasEntry ? 0.7 : 1 },
-                  ]}
-                  onPress={() => handleDayPress(day)}
-                >
-                  <Text
-                    style={[
-                      styles.cellText,
-                      isToday && styles.cellTextToday,
-                      hasEntry && styles.cellTextEntry,
-                    ]}
-                  >
-                    {day}
-                  </Text>
-                  {hasEntry && (
-                    <View style={styles.dotRow}>
-                      {entryColors.slice(0, 3).map((color, di) => (
-                        <View
-                          key={di}
-                          style={[styles.dot, { backgroundColor: color }]}
-                        />
-                      ))}
-                    </View>
-                  )}
-                </Pressable>
-              );
-            })}
+                  return (
+                    <Pressable
+                      key={ds}
+                      style={({ pressed }) => [
+                        styles.cell,
+                        isToday && styles.cellToday,
+                        hasEntry && styles.cellHasEntry,
+                        { opacity: pressed && hasEntry ? 0.7 : 1 },
+                      ]}
+                      onPress={() => handleDayPress(day)}
+                    >
+                      <Text
+                        style={[
+                          styles.cellText,
+                          isToday && styles.cellTextToday,
+                          hasEntry && styles.cellTextEntry,
+                        ]}
+                      >
+                        {day}
+                      </Text>
+                      {hasEntry && (
+                        <View style={styles.dotRow}>
+                          {entryColors.slice(0, 3).map((color, di) => (
+                            <View
+                              key={di}
+                              style={[styles.dot, { backgroundColor: color }]}
+                            />
+                          ))}
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
           </View>
         </View>
 
@@ -365,11 +370,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   grid: {
+    flexDirection: "column",
+  },
+  weekRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
   },
   cell: {
-    width: "14.28%",
+    flex: 1,
     aspectRatio: 1,
     alignItems: "center",
     justifyContent: "center",
