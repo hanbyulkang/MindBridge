@@ -52,7 +52,7 @@ export default function OnboardingModal({ visible, onComplete }: Props) {
             </View>
           </View>
 
-          <Text style={styles.appName}>APC</Text>
+          <Text style={styles.appName}>MINDBRIDGE</Text>
           <Text style={styles.title}>{t("onboardingTitle")}</Text>
           <Text style={styles.subtitle}>{t("onboardingSubtitle")}</Text>
 
@@ -62,7 +62,7 @@ export default function OnboardingModal({ visible, onComplete }: Props) {
             onChangeText={setName}
             placeholder={t("registerNamePlaceholder")}
             placeholderTextColor={C.textSecondary}
-            autoFocus={false}
+            autoFocus={Platform.OS !== "web"}
             maxLength={40}
             returnKeyType="done"
             onSubmitEditing={handleStart}

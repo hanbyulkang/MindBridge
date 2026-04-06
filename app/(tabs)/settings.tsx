@@ -57,16 +57,9 @@ export default function SettingsScreen() {
     >
       <Text style={styles.pageTitle}>{t("settingsTitle")}</Text>
 
-      <View style={styles.profileCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {(user.displayName ?? "?")[0].toUpperCase()}
-          </Text>
-        </View>
-        <View>
-          <Text style={styles.profileName}>{user.displayName}</Text>
-          <Text style={styles.profileSub}>MindBridge · {t("settingsPrivacyValue")}</Text>
-        </View>
+      <View style={styles.privacyNote}>
+        <Feather name="lock" size={13} color={C.textSecondary} />
+        <Text style={styles.privacyNoteText}>{t("settingsPrivacyValue")}</Text>
       </View>
 
       <Text style={styles.sectionLabel}>{t("settingsAccount")}</Text>
@@ -75,7 +68,9 @@ export default function SettingsScreen() {
           style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
           onPress={() => { setDisplayName(user.displayName); setEditingName(true); }}
         >
-          <Feather name="user" size={18} color={C.primary} style={styles.rowIcon} />
+          <View style={[styles.rowIconWrap, { backgroundColor: "#E8F4F8" }]}>
+            <Feather name="user" size={16} color={C.primary} />
+          </View>
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>{t("settingsDisplayName")}</Text>
             <Text style={styles.rowValue}>{user.displayName}</Text>
@@ -106,7 +101,9 @@ export default function SettingsScreen() {
           style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
           onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setLanguagePickerVisible(true); }}
         >
-          <Feather name="globe" size={18} color={C.primary} style={styles.rowIcon} />
+          <View style={[styles.rowIconWrap, { backgroundColor: "#E8F5EC" }]}>
+            <Feather name="globe" size={16} color="#72B58A" />
+          </View>
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>{t("settingsLanguage")}</Text>
             <Text style={styles.rowValue}>{languageLabel}</Text>
@@ -137,7 +134,9 @@ export default function SettingsScreen() {
         <View style={styles.rowDivider} />
 
         <View style={styles.row}>
-          <Feather name="shield" size={18} color={C.primary} style={styles.rowIcon} />
+          <View style={[styles.rowIconWrap, { backgroundColor: "#EEF2F7" }]}>
+            <Feather name="shield" size={16} color={C.primary} />
+          </View>
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>{t("settingsPrivacy")}</Text>
             <Text style={styles.rowValue}>{t("settingsPrivacyValue")}</Text>
@@ -248,40 +247,14 @@ const styles = StyleSheet.create({
     color: C.text,
     marginBottom: 20,
   },
-  profileCard: {
+  privacyNote: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
-    backgroundColor: C.card,
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 28,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    gap: 6,
+    marginBottom: 24,
+    paddingHorizontal: 4,
   },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: C.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 22,
-    color: "#fff",
-  },
-  profileName: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 18,
-    color: C.text,
-    marginBottom: 2,
-  },
-  profileSub: {
+  privacyNoteText: {
     fontFamily: "Inter_400Regular",
     fontSize: 13,
     color: C.textSecondary,
@@ -312,7 +285,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
-  rowIcon: { width: 32, textAlign: "center" },
   rowIconWrap: {
     width: 32,
     height: 32,
