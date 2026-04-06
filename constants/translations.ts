@@ -26,7 +26,7 @@ export const TRANSLATIONS = {
     actionGroundingSub: "5-4-3-2-1 exercise",
     actionCrisis: "Crisis support",
     actionCrisisSub: "Resources & hotlines",
-    homeDisclaimer: "Solace provides emotional support tools, not professional mental health care. If you are in crisis, please call 988 or 911.",
+    homeDisclaimer: "MindBridge provides emotional support tools, not professional mental health care. If you are in crisis, please call 988 or 911.",
 
     // Auth
     loginTitle: "Welcome back",
@@ -38,7 +38,7 @@ export const TRANSLATIONS = {
     loginButton: "Sign In",
     loginNoAccount: "Don't have an account?",
     loginCreate: "Create one",
-    authDisclaimer: "Solace provides emotional support tools only. It is not a substitute for professional mental health care.",
+    authDisclaimer: "MindBridge provides emotional support tools only. It is not a substitute for professional mental health care.",
 
     registerTitle: "Create account",
     registerSubtitle: "A space just for you",
@@ -48,7 +48,7 @@ export const TRANSLATIONS = {
     registerButton: "Create Account",
     registerHasAccount: "Already have an account?",
     registerSignIn: "Sign in",
-    registerDisclaimer: "Solace is an emotional support tool, not a substitute for professional mental health care. By creating an account you agree to use it responsibly.",
+    registerDisclaimer: "MindBridge is an emotional support tool, not a substitute for professional mental health care. By creating an account you agree to use it responsibly.",
 
     // Chat screen
     chatHeader: "Chat",
@@ -146,7 +146,7 @@ export const TRANSLATIONS = {
     crisisEncourage: "Please reach out to someone you trust nearby. You deserve care and support.",
     crisisGoCalm: "Try a calming exercise",
     crisisReturn: "Return to chat",
-    crisisDisclaimer: "Solace is not an emergency service. If you are in immediate danger, please call 911.",
+    crisisDisclaimer: "MindBridge is not an emergency service. If you are in immediate danger, please call 911.",
 
     // Settings
     settingsTitle: "Profile",
@@ -157,8 +157,8 @@ export const TRANSLATIONS = {
     settingsDefaultCounselor: "Default companion",
     settingsAbout: "ABOUT SOLACE",
     settingsDisclaimerTitle: "Important disclaimer",
-    settingsDisclaimer1: "Solace is an emotional support tool designed to provide a space for reflection and calming exercises.",
-    settingsDisclaimer2NotBold: "Solace is ",
+    settingsDisclaimer1: "MindBridge is an emotional support tool designed to provide a space for reflection and calming exercises.",
+    settingsDisclaimer2NotBold: "MindBridge is ",
     settingsDisclaimer2Bold: "not",
     settingsDisclaimer2Rest: " a therapist, counselor, or medical professional. It cannot diagnose conditions, provide clinical therapy, or replace professional mental health care.",
     settingsDisclaimer3Pre: "If you are in crisis, please call ",
@@ -170,7 +170,7 @@ export const TRANSLATIONS = {
     settingsSignOutConfirmTitle: "Sign out",
     settingsSignOutConfirmMessage: "Are you sure you want to sign out?",
     settingsSignOutConfirmCancel: "Cancel",
-    settingsVersion: "Solace v1.0 · Your emotional support companion",
+    settingsVersion: "MindBridge v1.0 · Your emotional support companion",
     settingsChangeName: "Change display name",
     settingsNameRequired: "Name required",
     settingsNameRequiredMsg: "Please enter a name.",
@@ -183,7 +183,7 @@ export const TRANSLATIONS = {
 
     // Onboarding
     onboardingTitle: "What should we call you?",
-    onboardingSubtitle: "We'll use your name to personalise your experience with Solace.",
+    onboardingSubtitle: "We'll use your name to personalise your experience with MindBridge.",
     onboardingButton: "Get Started",
     onboardingSkip: "Skip",
 
@@ -228,7 +228,7 @@ export const TRANSLATIONS = {
     actionGroundingSub: "5-4-3-2-1 연습",
     actionCrisis: "위기 지원",
     actionCrisisSub: "자원 및 핫라인",
-    homeDisclaimer: "Solace는 감정 지원 도구를 제공하며, 전문적인 정신 건강 치료를 대체하지 않습니다. 위기 상황이라면 988 또는 119에 전화하세요.",
+    homeDisclaimer: "MindBridge는 감정 지원 도구를 제공하며, 전문적인 정신 건강 치료를 대체하지 않습니다. 위기 상황이라면 988 또는 119에 전화하세요.",
 
     // Auth
     loginTitle: "다시 오셨군요",
@@ -240,7 +240,7 @@ export const TRANSLATIONS = {
     loginButton: "로그인",
     loginNoAccount: "계정이 없으신가요?",
     loginCreate: "만들기",
-    authDisclaimer: "Solace는 감정 지원 도구만 제공합니다. 전문적인 정신 건강 치료를 대체하지 않습니다.",
+    authDisclaimer: "MindBridge는 감정 지원 도구만 제공합니다. 전문적인 정신 건강 치료를 대체하지 않습니다.",
 
     registerTitle: "계정 만들기",
     registerSubtitle: "당신만을 위한 공간",
@@ -250,7 +250,7 @@ export const TRANSLATIONS = {
     registerButton: "계정 만들기",
     registerHasAccount: "이미 계정이 있으신가요?",
     registerSignIn: "로그인",
-    registerDisclaimer: "Solace는 감정 지원 도구이며, 전문적인 정신 건강 치료를 대체하지 않습니다. 계정 생성 시 책임감 있는 사용에 동의하게 됩니다.",
+    registerDisclaimer: "MindBridge는 감정 지원 도구이며, 전문적인 정신 건강 치료를 대체하지 않습니다. 계정 생성 시 책임감 있는 사용에 동의하게 됩니다.",
 
     // Chat screen
     chatHeader: "채팅",
@@ -348,7 +348,7 @@ export const TRANSLATIONS = {
     crisisEncourage: "가까이 있는 믿을 수 있는 사람에게 연락하세요. 당신은 돌봄과 지원을 받을 자격이 있습니다.",
     crisisGoCalm: "안정 운동 해보기",
     crisisReturn: "채팅으로 돌아가기",
-    crisisDisclaimer: "Solace는 긴급 서비스가 아닙니다. 즉각적인 위험에 처해 있다면 119에 전화하세요.",
+    crisisDisclaimer: "MindBridge는 긴급 서비스가 아닙니다. 즉각적인 위험에 처해 있다면 119에 전화하세요.",
 
     // Settings
     settingsTitle: "프로필",
@@ -357,10 +357,10 @@ export const TRANSLATIONS = {
     settingsEmail: "이메일",
     settingsPreferences: "환경 설정",
     settingsDefaultCounselor: "기본 동반자",
-    settingsAbout: "Solace 정보",
+    settingsAbout: "MindBridge 정보",
     settingsDisclaimerTitle: "중요한 고지사항",
-    settingsDisclaimer1: "Solace는 성찰과 안정 운동을 위한 공간을 제공하는 감정 지원 도구입니다.",
-    settingsDisclaimer2NotBold: "Solace는 치료사, 상담사 또는 의료 전문가가 ",
+    settingsDisclaimer1: "MindBridge는 성찰과 안정 운동을 위한 공간을 제공하는 감정 지원 도구입니다.",
+    settingsDisclaimer2NotBold: "MindBridge는 치료사, 상담사 또는 의료 전문가가 ",
     settingsDisclaimer2Bold: "아닙니다",
     settingsDisclaimer2Rest: ". 진단, 임상 치료를 제공하거나 전문적인 정신 건강 치료를 대체할 수 없습니다.",
     settingsDisclaimer3Pre: "위기 상황이라면 ",
@@ -372,7 +372,7 @@ export const TRANSLATIONS = {
     settingsSignOutConfirmTitle: "로그아웃",
     settingsSignOutConfirmMessage: "정말 로그아웃 하시겠어요?",
     settingsSignOutConfirmCancel: "취소",
-    settingsVersion: "Solace v1.0 · 감정 지원 동반자",
+    settingsVersion: "MindBridge v1.0 · 감정 지원 동반자",
     settingsChangeName: "표시 이름 변경",
     settingsNameRequired: "이름 필요",
     settingsNameRequiredMsg: "이름을 입력해주세요.",
@@ -385,7 +385,7 @@ export const TRANSLATIONS = {
 
     // Onboarding
     onboardingTitle: "어떻게 불러드릴까요?",
-    onboardingSubtitle: "이름을 입력하면 Solace가 더 개인화된 경험을 제공해드릴게요.",
+    onboardingSubtitle: "이름을 입력하면 MindBridge가 더 개인화된 경험을 제공해드릴게요.",
     onboardingButton: "시작하기",
     onboardingSkip: "건너뛰기",
 

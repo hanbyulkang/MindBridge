@@ -65,7 +65,7 @@ export default function SettingsScreen() {
         </View>
         <View>
           <Text style={styles.profileName}>{user.displayName}</Text>
-          <Text style={styles.profileSub}>Solace · {t("settingsPrivacyValue")}</Text>
+          <Text style={styles.profileSub}>MindBridge · {t("settingsPrivacyValue")}</Text>
         </View>
       </View>
 
