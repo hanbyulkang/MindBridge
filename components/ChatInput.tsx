@@ -72,14 +72,14 @@ const styles = StyleSheet.create({
   },
   inputRow: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "center",
     backgroundColor: C.card,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: C.border,
     paddingLeft: 16,
     paddingRight: 6,
-    paddingVertical: 6,
+    paddingVertical: 8,
     gap: 8,
   },
   input: {
@@ -88,8 +88,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: C.text,
     maxHeight: 120,
-    paddingTop: Platform.OS === "ios" ? 6 : 4,
-    paddingBottom: 6,
+    paddingTop: 0,
+    paddingBottom: 0,
   },
   sendBtn: {
     width: 36,
@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 2,
+    alignSelf: "flex-end",
   },
 });
