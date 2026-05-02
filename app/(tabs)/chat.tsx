@@ -21,11 +21,19 @@ import MessageBubble, { type Message } from "@/components/MessageBubble";
 import TypingIndicator from "@/components/TypingIndicator";
 import ChatInput from "@/components/ChatInput";
 import CrisisModal from "@/components/CrisisModal";
+import ChatHistorySheet from "@/components/ChatHistorySheet";
 import { COUNSELORS, detectCrisis } from "@/constants/counselors";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getApiUrl } from "@/lib/query-client";
 import { loadSummaries, saveSummary, todayDateString, generateId } from "@/constants/summaries";
+import {
+  loadConversations,
+  upsertConversation,
+  newConversationId,
+  deriveTitle,
+  type Conversation,
+} from "@/lib/conversations";
 import type { TranslationKey } from "@/constants/translations";
 import Colors from "@/constants/colors";
 
@@ -51,11 +59,15 @@ export default function ChatScreen() {
   const [showTyping, setShowTyping] = useState(false);
   const [crisisVisible, setCrisisVisible] = useState(false);
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
+  const [historyVisible, setHistoryVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastKind, setToastKind] = useState<"success" | "error">("success");
   const [journalEntries, setJournalEntries] = useState<any[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
+  const [conversationCreatedAt, setConversationCreatedAt] = useState<number | null>(null);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const [selectedCounselorId, setSelectedCounselorId] = useState(
     user.defaultCounselorId ?? "calm-listener"
@@ -70,11 +82,21 @@ export default function ChatScreen() {
   const TAB_HEIGHT = Platform.OS === "web" ? 84 : Platform.OS === "ios" ? 49 : 56;
   const botPad = insets.bottom + TAB_HEIGHT;
 
+  const refreshConversations = useCallback(async () => {
+    const list = await loadConversations();
+    setConversations(list);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadSummaries().then((s) => setJournalEntries(s.slice(0, 7)));
-    }, [])
+      refreshConversations();
+    }, [refreshConversations])
   );
+
+  useEffect(() => {
+    refreshConversations();
+  }, [refreshConversations]);
 
   const suggestedPrompts = [
     t("suggestedPrompt1"),
@@ -95,6 +117,43 @@ export default function ChatScreen() {
       Animated.timing(toastOpacity, { toValue: 0, duration: 350, useNativeDriver: false }),
     ]).start(() => setToastVisible(false));
   };
+
+  const persistConversation = useCallback(
+    async (msgs: Message[], convId: string, createdAt: number) => {
+      if (msgs.length === 0) return;
+      try {
+        const conv: Conversation = {
+          id: convId,
+          counselorId: selectedCounselorId,
+          title: deriveTitle(msgs),
+          messages: msgs.map((m) => ({ id: m.id, role: m.role, content: m.content })),
+          createdAt,
+          updatedAt: Date.now(),
+        };
+        await upsertConversation(conv);
+        await refreshConversations();
+      } catch (err) {
+        console.warn("persistConversation failed", err);
+      }
+    },
+    [selectedCounselorId, refreshConversations]
+  );
+
+  const startNewConversation = useCallback(() => {
+    setMessages([]);
+    setCurrentConversationId(null);
+    setConversationCreatedAt(null);
+  }, []);
+
+  const handleSelectConversation = useCallback((conv: Conversation) => {
+    setMessages(
+      conv.messages.map((m) => ({ id: m.id, role: m.role as Message["role"], content: m.content }))
+    );
+    setCurrentConversationId(conv.id);
+    setConversationCreatedAt(conv.createdAt);
+    setSelectedCounselorId(conv.counselorId);
+    setHistoryVisible(false);
+  }, []);
 
   const handleSaveSession = useCallback(async () => {
     if (isSaving || messages.length === 0) return;
@@ -130,7 +189,6 @@ export default function ChatScreen() {
 
       const updated = await loadSummaries();
       setJournalEntries(updated.slice(0, 7));
-      setMessages([]);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       showToast(t("chatSavedToast"), "success");
     } catch (err) {
@@ -149,11 +207,26 @@ export default function ChatScreen() {
       setCrisisVisible(true);
     }
 
+    let convId = currentConversationId;
+    let createdAt = conversationCreatedAt;
+    if (!convId) {
+      convId = newConversationId();
+      createdAt = Date.now();
+      setCurrentConversationId(convId);
+      setConversationCreatedAt(createdAt);
+    }
+
     const currentMessages = [...messages];
     const userMsg: Message = { id: uid(), role: "user", content: text };
-    setMessages((prev) => [...prev, userMsg]);
+    const afterUser = [...currentMessages, userMsg];
+    setMessages(afterUser);
     setIsStreaming(true);
     setShowTyping(true);
+
+    persistConversation(afterUser, convId, createdAt!);
+
+    let fullContent = "";
+    const assistantId = uid();
 
     try {
       const baseUrl = getApiUrl();
@@ -181,9 +254,9 @@ export default function ChatScreen() {
       if (!reader) throw new Error("No response body");
 
       const decoder = new TextDecoder();
-      let fullContent = "";
       let buffer = "";
       let assistantAdded = false;
+      let finalMessages: Message[] = afterUser;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -201,14 +274,20 @@ export default function ChatScreen() {
               fullContent += parsed.content;
               if (!assistantAdded) {
                 setShowTyping(false);
-                setMessages((prev) => [...prev, { id: uid(), role: "assistant", content: fullContent }]);
+                const assistantMsg: Message = {
+                  id: assistantId,
+                  role: "assistant",
+                  content: fullContent,
+                };
+                finalMessages = [...afterUser, assistantMsg];
+                setMessages(finalMessages);
                 assistantAdded = true;
               } else {
-                setMessages((prev) => {
-                  const updated = [...prev];
-                  updated[updated.length - 1] = { ...updated[updated.length - 1], content: fullContent };
-                  return updated;
-                });
+                finalMessages = [
+                  ...afterUser,
+                  { id: assistantId, role: "assistant", content: fullContent },
+                ];
+                setMessages(finalMessages);
               }
             }
           } catch (parseErr) {
@@ -216,18 +295,43 @@ export default function ChatScreen() {
           }
         }
       }
+
+      if (assistantAdded) {
+        await persistConversation(finalMessages, convId, createdAt!);
+      }
     } catch (err) {
       console.warn("chat stream failed", err);
       setShowTyping(false);
-      setMessages((prev) => [
-        ...prev,
-        { id: uid(), role: "assistant", content: t("chatError") },
-      ]);
+      let errorMessages: Message[];
+      if (fullContent) {
+        errorMessages = [
+          ...afterUser,
+          { id: assistantId, role: "assistant", content: fullContent },
+          { id: uid(), role: "assistant", content: t("chatError") },
+        ];
+      } else {
+        errorMessages = [
+          ...afterUser,
+          { id: uid(), role: "assistant", content: t("chatError") },
+        ];
+      }
+      setMessages(errorMessages);
+      await persistConversation(errorMessages, convId, createdAt!);
     } finally {
       setIsStreaming(false);
       setShowTyping(false);
     }
-  }, [isStreaming, messages, selectedCounselorId, language, journalEntries, t]);
+  }, [
+    isStreaming,
+    messages,
+    currentConversationId,
+    conversationCreatedAt,
+    selectedCounselorId,
+    language,
+    journalEntries,
+    persistConversation,
+    t,
+  ]);
 
   const reversed = [...messages].reverse();
   const isEmpty = messages.length === 0;
@@ -244,30 +348,38 @@ export default function ChatScreen() {
           <Feather name="chevron-down" size={14} color={C.textSecondary} />
         </Pressable>
 
-        {messages.length > 0 && (
-          <View style={styles.headerActions}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.headerBtn,
-                { backgroundColor: isSaving ? C.inputBg : C.tealLight, opacity: pressed ? 0.7 : 1 },
-              ]}
-              onPress={handleSaveSession}
-              disabled={isSaving}
-            >
-              <Feather
-                name={isSaving ? "loader" : "bookmark"}
-                size={16}
-                color={isSaving ? C.textSecondary : C.primary}
-              />
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setMessages([]); }}
-            >
-              <Feather name="edit-2" size={16} color={C.primary} />
-            </Pressable>
-          </View>
-        )}
+        <View style={styles.headerActions}>
+          <Pressable
+            style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setHistoryVisible(true); }}
+          >
+            <Feather name="clock" size={16} color={C.primary} />
+          </Pressable>
+          {messages.length > 0 && (
+            <>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.headerBtn,
+                  { backgroundColor: isSaving ? C.inputBg : C.tealLight, opacity: pressed ? 0.7 : 1 },
+                ]}
+                onPress={handleSaveSession}
+                disabled={isSaving}
+              >
+                <Feather
+                  name={isSaving ? "loader" : "bookmark"}
+                  size={16}
+                  color={isSaving ? C.textSecondary : C.primary}
+                />
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [styles.headerBtn, { opacity: pressed ? 0.7 : 1 }]}
+                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); startNewConversation(); }}
+              >
+                <Feather name="edit-2" size={16} color={C.primary} />
+              </Pressable>
+            </>
+          )}
+        </View>
       </View>
 
       <KeyboardAvoidingView
@@ -342,6 +454,16 @@ export default function ChatScreen() {
         onGoToCalm={() => router.push("/(tabs)/calm")}
       />
 
+      <ChatHistorySheet
+        visible={historyVisible}
+        conversations={conversations}
+        currentConversationId={currentConversationId}
+        onClose={() => setHistoryVisible(false)}
+        onSelect={handleSelectConversation}
+        onNewChat={() => { startNewConversation(); setHistoryVisible(false); }}
+        onChanged={refreshConversations}
+      />
+
       <Modal
         visible={counselorPickerVisible}
         animationType="slide"
@@ -364,6 +486,9 @@ export default function ChatScreen() {
                   ]}
                   onPress={() => {
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    if (c.id !== selectedCounselorId && messages.length > 0) {
+                      startNewConversation();
+                    }
                     setSelectedCounselorId(c.id);
                     setCounselorPickerVisible(false);
                   }}

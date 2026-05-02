@@ -65,7 +65,7 @@ server/
 
 1. **Authentication** — Email/password sign up & sign in, stored in AsyncStorage
 2. **Home Screen** — Personalized greeting, counselor card, quick action grid
-3. **AI Chat** — Streaming chat with 4 counselor personas, suggested prompts, crisis detection
+3. **AI Chat** — Streaming chat with 4 counselor personas, suggested prompts, crisis detection, persistent chat history (auto-saved per conversation, filterable by counselor, load/delete past chats via header clock button)
 4. **Calm Tools** — Animated breathing exercise + 5-4-3-2-1 grounding exercise
 5. **Crisis Support** — Keyword detection triggers modal with 988/911 resources
 6. **Settings** — Edit display name, change default counselor, disclaimer, sign out
