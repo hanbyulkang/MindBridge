@@ -25,7 +25,7 @@ import { COUNSELORS, detectCrisis } from "@/constants/counselors";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getApiUrl } from "@/lib/query-client";
-import { loadSummaries, saveSummary, todayDateString } from "@/constants/summaries";
+import { loadSummaries, saveSummary, todayDateString, generateId } from "@/constants/summaries";
 import type { TranslationKey } from "@/constants/translations";
 import Colors from "@/constants/colors";
 
@@ -38,10 +38,8 @@ const COUNSELOR_KEYS: Record<string, { name: TranslationKey; desc: TranslationKe
   "motivator": { name: "motivatorName", desc: "motivatorDesc" },
 };
 
-let messageCounter = 0;
 function uid(): string {
-  messageCounter++;
-  return `msg-${Date.now()}-${messageCounter}-${Math.random().toString(36).substr(2, 9)}`;
+  return generateId("msg");
 }
 
 export default function ChatScreen() {
@@ -55,6 +53,8 @@ export default function ChatScreen() {
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+  const [toastKind, setToastKind] = useState<"success" | "error">("success");
   const [journalEntries, setJournalEntries] = useState<any[]>([]);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const [selectedCounselorId, setSelectedCounselorId] = useState(
@@ -85,11 +85,13 @@ export default function ChatScreen() {
     t("suggestedPrompt6"),
   ];
 
-  const showToast = () => {
+  const showToast = (message: string, kind: "success" | "error" = "success") => {
+    setToastMessage(message);
+    setToastKind(kind);
     setToastVisible(true);
     Animated.sequence([
       Animated.timing(toastOpacity, { toValue: 1, duration: 250, useNativeDriver: false }),
-      Animated.delay(1800),
+      Animated.delay(2200),
       Animated.timing(toastOpacity, { toValue: 0, duration: 350, useNativeDriver: false }),
     ]).start(() => setToastVisible(false));
   };
@@ -116,7 +118,7 @@ export default function ChatScreen() {
       const data = await res.json() as { summary: string; mood: string };
 
       await saveSummary({
-        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        id: generateId("sum"),
         date: todayDateString(),
         timestamp: Date.now(),
         counselorId: selectedCounselorId,
@@ -130,13 +132,15 @@ export default function ChatScreen() {
       setJournalEntries(updated.slice(0, 7));
       setMessages([]);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast();
-    } catch {
+      showToast(t("chatSavedToast"), "success");
+    } catch (err) {
+      console.warn("save session failed", err);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showToast(t("chatSaveErrorToast"), "error");
     } finally {
       setIsSaving(false);
     }
-  }, [isSaving, messages, selectedCounselorId, language, translatedName]);
+  }, [isSaving, messages, selectedCounselorId, language, translatedName, t]);
 
   const handleSend = useCallback(async (text: string) => {
     if (isStreaming) return;
@@ -207,10 +211,13 @@ export default function ChatScreen() {
                 });
               }
             }
-          } catch {}
+          } catch (parseErr) {
+            console.warn("stream chunk parse failed", parseErr);
+          }
         }
       }
-    } catch {
+    } catch (err) {
+      console.warn("chat stream failed", err);
       setShowTyping(false);
       setMessages((prev) => [
         ...prev,
@@ -278,7 +285,7 @@ export default function ChatScreen() {
               <Feather name={counselor.icon as any} size={32} color={counselor.color} />
             </View>
             <Text style={styles.emptyTitle}>
-              {language === "ko" ? `안녕하세요, 저는 ${translatedName}입니다` : `Hi, I'm ${translatedName}`}
+              {t("chatGreetingPrefix")}{translatedName}{t("chatGreetingSuffix")}
             </Text>
             <Text style={styles.emptyBody}>{translatedDesc}</Text>
             <Text style={styles.emptyBody2}>{t("chatEmptyBody")}</Text>
@@ -314,9 +321,18 @@ export default function ChatScreen() {
       </KeyboardAvoidingView>
 
       {toastVisible && (
-        <Animated.View style={[styles.toast, { opacity: toastOpacity, bottom: botPad + 80 }]}>
-          <Feather name="check-circle" size={15} color="#fff" />
-          <Text style={styles.toastText}>{t("chatSavedToast")}</Text>
+        <Animated.View
+          style={[
+            styles.toast,
+            {
+              opacity: toastOpacity,
+              bottom: botPad + 80,
+              backgroundColor: toastKind === "error" ? "#D0342C" : "#1F1F1F",
+            },
+          ]}
+        >
+          <Feather name={toastKind === "error" ? "alert-circle" : "check-circle"} size={15} color="#fff" />
+          <Text style={styles.toastText}>{toastMessage}</Text>
         </Animated.View>
       )}
 

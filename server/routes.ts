@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "node:http";
 import OpenAI from "openai";
+import { z } from "zod";
 import { COUNSELORS } from "../constants/counselors";
 
 const openai = new OpenAI({
@@ -17,6 +18,33 @@ IMPORTANT SAFETY GUIDELINES:
 - If you detect signs of crisis (self-harm, suicide, immediate danger), immediately encourage the user to contact emergency services (911), the 988 Suicide & Crisis Lifeline, or a trusted person.
 - Always remind users that you are an AI and not a substitute for professional care.
 `;
+
+const COUNSELOR_IDS = COUNSELORS.map((c) => c.id) as [string, ...string[]];
+
+const messageSchema = z.object({
+  role: z.enum(["user", "assistant", "system"]),
+  content: z.string().min(1).max(8000),
+});
+
+const journalEntrySchema = z.object({
+  date: z.string().max(40),
+  mood: z.string().max(120),
+  counselorName: z.string().max(120),
+  summary: z.string().max(2000),
+});
+
+const chatBodySchema = z.object({
+  messages: z.array(messageSchema).min(1).max(60),
+  counselorId: z.enum(COUNSELOR_IDS).optional(),
+  language: z.enum(["en", "ko"]).optional(),
+  journalContext: z.array(journalEntrySchema).max(20).optional(),
+});
+
+const summarizeBodySchema = z.object({
+  messages: z.array(messageSchema).min(1).max(120),
+  counselorId: z.enum(COUNSELOR_IDS).optional(),
+  language: z.enum(["en", "ko"]).optional(),
+});
 
 interface JournalEntry {
   date: string;
@@ -39,14 +67,16 @@ function buildJournalContext(entries: JournalEntry[], language: string): string 
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chat", async (req, res) => {
-    try {
-      const { messages, counselorId, language, journalContext } = req.body as {
-        messages: { role: string; content: string }[];
-        counselorId?: string;
-        language?: string;
-        journalContext?: JournalEntry[];
-      };
+    const parsed = chatBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: "Invalid request",
+        details: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+      });
+    }
+    const { messages, counselorId, language, journalContext } = parsed.data;
 
+    try {
       const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
 
       const languageInstruction = language === "ko"
@@ -97,17 +127,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/summarize", async (req, res) => {
+    const parsed = summarizeBodySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: "Invalid request",
+        details: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+      });
+    }
+    const { messages, counselorId, language } = parsed.data;
+
     try {
-      const { messages, counselorId, language } = req.body as {
-        messages: { role: string; content: string }[];
-        counselorId?: string;
-        language?: string;
-      };
-
-      if (!messages || messages.length === 0) {
-        return res.status(400).json({ error: "No messages to summarize" });
-      }
-
       const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
       const isKorean = language === "ko";
 
@@ -141,14 +170,14 @@ Respond with only the JSON object, no other text.`;
       });
 
       const raw = completion.choices[0]?.message?.content ?? "{}";
-      let parsed: { summary: string; mood: string };
+      let result: { summary: string; mood: string };
       try {
-        parsed = JSON.parse(raw);
+        result = JSON.parse(raw);
       } catch {
-        parsed = { summary: raw, mood: isKorean ? "성찰적" : "reflective" };
+        result = { summary: raw, mood: isKorean ? "성찰적" : "reflective" };
       }
 
-      res.json(parsed);
+      res.json(result);
     } catch (err) {
       console.error("Summarize error:", err);
       res.status(500).json({ error: "Could not generate summary" });

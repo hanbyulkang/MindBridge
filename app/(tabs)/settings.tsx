@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Alert,
   Platform,
   Modal,
+  Switch,
   KeyboardAvoidingView,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,9 +18,27 @@ import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { COUNSELORS } from "@/constants/counselors";
+import type { TranslationKey } from "@/constants/translations";
+import {
+  loadNotificationSettings,
+  saveNotificationSettings,
+  applyNotificationSettings,
+  requestNotificationPermissions,
+  formatTime,
+  TIME_OPTIONS,
+  DEFAULT_NOTIFICATION_SETTINGS,
+  type NotificationSettings,
+} from "@/lib/notifications";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
+
+const COUNSELOR_KEYS: Record<string, { name: TranslationKey; desc: TranslationKey; style: TranslationKey }> = {
+  "calm-listener": { name: "calmListenerName", desc: "calmListenerDesc", style: "calmListenerStyle" },
+  "action-coach": { name: "actionCoachName", desc: "actionCoachDesc", style: "actionCoachStyle" },
+  "reframer": { name: "reframerName", desc: "reframerDesc", style: "reframerStyle" },
+  "motivator": { name: "motivatorName", desc: "motivatorDesc", style: "motivatorStyle" },
+};
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -29,11 +48,20 @@ export default function SettingsScreen() {
   const [displayName, setDisplayName] = useState(user.displayName);
   const [counselorPickerVisible, setCounselorPickerVisible] = useState(false);
   const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
+  const [timePickerVisible, setTimePickerVisible] = useState(false);
+  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>(DEFAULT_NOTIFICATION_SETTINGS);
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : 0;
 
-  const counselor = COUNSELORS.find((c) => c.id === (user.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
+  const counselorId = user.defaultCounselorId ?? "calm-listener";
+  const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
+  const counselorKeys = COUNSELOR_KEYS[counselorId] ?? COUNSELOR_KEYS["calm-listener"];
+  const translatedCounselorName = t(counselorKeys.name);
+
+  useEffect(() => {
+    loadNotificationSettings().then(setNotificationSettings);
+  }, []);
 
   const saveName = async () => {
     if (!displayName.trim()) {
@@ -43,6 +71,37 @@ export default function SettingsScreen() {
     await updateProfile({ displayName: displayName.trim() });
     setEditingName(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  const persistNotifications = async (next: NotificationSettings) => {
+    setNotificationSettings(next);
+    await saveNotificationSettings(next);
+    await applyNotificationSettings(next, language);
+  };
+
+  const handleToggleNotifications = async (enabled: boolean) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS === "web" && enabled) {
+      Alert.alert(t("notificationsPermissionDeniedTitle"), t("notificationsPermissionDeniedBody"));
+      return;
+    }
+    if (enabled) {
+      const granted = await requestNotificationPermissions();
+      if (!granted) {
+        Alert.alert(
+          t("notificationsPermissionDeniedTitle"),
+          t("notificationsPermissionDeniedBody")
+        );
+        return;
+      }
+    }
+    await persistNotifications({ ...notificationSettings, enabled });
+  };
+
+  const handleSelectTime = async (hour: number, minute: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setTimePickerVisible(false);
+    await persistNotifications({ ...notificationSettings, hour, minute, enabled: true });
   };
 
   const languageLabel = language === "ko" ? t("languageKorean") : t("languageEnglish");
@@ -91,7 +150,7 @@ export default function SettingsScreen() {
           </View>
           <View style={styles.rowContent}>
             <Text style={styles.rowLabel}>{t("settingsDefaultCounselor")}</Text>
-            <Text style={styles.rowValue}>{counselor.name}</Text>
+            <Text style={styles.rowValue}>{translatedCounselorName}</Text>
           </View>
           <Feather name="chevron-right" size={18} color={C.textSecondary} />
         </Pressable>
@@ -113,6 +172,47 @@ export default function SettingsScreen() {
         </Pressable>
       </View>
 
+      <Text style={styles.sectionLabel}>{t("settingsNotifications")}</Text>
+      <View style={styles.section}>
+        <View style={styles.row}>
+          <View style={[styles.rowIconWrap, { backgroundColor: "#FCEBE7" }]}>
+            <Feather name="bell" size={16} color="#E8816E" />
+          </View>
+          <View style={styles.rowContent}>
+            <Text style={styles.rowLabel}>{t("notificationsDailyReminder")}</Text>
+            <Text style={styles.rowValue}>{t("notificationsDailyReminderSub")}</Text>
+          </View>
+          <Switch
+            value={notificationSettings.enabled}
+            onValueChange={handleToggleNotifications}
+            trackColor={{ false: C.border, true: C.primary }}
+            thumbColor="#fff"
+            ios_backgroundColor={C.border}
+          />
+        </View>
+
+        {notificationSettings.enabled && (
+          <>
+            <View style={styles.rowDivider} />
+            <Pressable
+              style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setTimePickerVisible(true); }}
+            >
+              <View style={[styles.rowIconWrap, { backgroundColor: "#EEF2F7" }]}>
+                <Feather name="clock" size={16} color={C.primary} />
+              </View>
+              <View style={styles.rowContent}>
+                <Text style={styles.rowLabel}>{t("notificationsTime")}</Text>
+                <Text style={styles.rowValue}>
+                  {formatTime(notificationSettings.hour, notificationSettings.minute, language)}
+                </Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={C.textSecondary} />
+            </Pressable>
+          </>
+        )}
+      </View>
+
       <Text style={styles.sectionLabel}>{t("settingsAbout")}</Text>
       <View style={styles.section}>
         <View style={styles.disclaimerBox}>
@@ -125,9 +225,9 @@ export default function SettingsScreen() {
           </Text>
           <Text style={styles.disclaimerText}>
             {t("settingsDisclaimer3Pre")}
-            <Text style={styles.bold}>988</Text>
+            <Text style={styles.bold}>{language === "ko" ? "1393" : "988"}</Text>
             {t("settingsDisclaimer3Mid")}
-            <Text style={styles.bold}>911</Text>
+            <Text style={styles.bold}>{language === "ko" ? "119" : "911"}</Text>
             {t("settingsDisclaimer3End")}
           </Text>
         </View>
@@ -183,30 +283,33 @@ export default function SettingsScreen() {
           <View style={[styles.pickerSheet, { paddingBottom: insets.bottom + 16 }]}>
             <View style={styles.grabber} />
             <Text style={styles.editTitle}>{t("settingsDefaultCounselor")}</Text>
-            {COUNSELORS.map((c) => (
-              <Pressable
-                key={c.id}
-                style={({ pressed }) => [
-                  styles.pickerRow,
-                  user.defaultCounselorId === c.id && styles.pickerRowActive,
-                  { opacity: pressed ? 0.85 : 1 },
-                ]}
-                onPress={async () => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  await updateProfile({ defaultCounselorId: c.id });
-                  setCounselorPickerVisible(false);
-                }}
-              >
-                <View style={[styles.pickerIcon, { backgroundColor: c.lightColor }]}>
-                  <Feather name={c.icon as any} size={20} color={c.color} />
-                </View>
-                <View style={styles.pickerInfo}>
-                  <Text style={styles.pickerName}>{c.name}</Text>
-                  <Text style={styles.pickerStyle}>{c.style}</Text>
-                </View>
-                {user.defaultCounselorId === c.id && <Feather name="check" size={18} color={c.color} />}
-              </Pressable>
-            ))}
+            {COUNSELORS.map((c) => {
+              const ck = COUNSELOR_KEYS[c.id] ?? COUNSELOR_KEYS["calm-listener"];
+              return (
+                <Pressable
+                  key={c.id}
+                  style={({ pressed }) => [
+                    styles.pickerRow,
+                    user.defaultCounselorId === c.id && styles.pickerRowActive,
+                    { opacity: pressed ? 0.85 : 1 },
+                  ]}
+                  onPress={async () => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    await updateProfile({ defaultCounselorId: c.id });
+                    setCounselorPickerVisible(false);
+                  }}
+                >
+                  <View style={[styles.pickerIcon, { backgroundColor: c.lightColor }]}>
+                    <Feather name={c.icon as any} size={20} color={c.color} />
+                  </View>
+                  <View style={styles.pickerInfo}>
+                    <Text style={styles.pickerName}>{t(ck.name)}</Text>
+                    <Text style={styles.pickerStyle}>{t(ck.style)}</Text>
+                  </View>
+                  {user.defaultCounselorId === c.id && <Feather name="check" size={18} color={c.color} />}
+                </Pressable>
+              );
+            })}
           </View>
         </Pressable>
       </Modal>
@@ -238,6 +341,41 @@ export default function SettingsScreen() {
               </Pressable>
             ))}
           </View>
+        </Pressable>
+      </Modal>
+
+      <Modal visible={timePickerVisible} animationType="slide" transparent onRequestClose={() => setTimePickerVisible(false)}>
+        <Pressable style={styles.overlay} onPress={() => setTimePickerVisible(false)}>
+          <Pressable
+            style={[styles.editSheet, { paddingBottom: insets.bottom + 24 }]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.grabber} />
+            <Text style={styles.editTitle}>{t("notificationsTimePickerTitle")}</Text>
+            <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false}>
+              {TIME_OPTIONS.map((opt) => {
+                const active =
+                  notificationSettings.hour === opt.hour && notificationSettings.minute === opt.minute;
+                return (
+                  <Pressable
+                    key={`${opt.hour}-${opt.minute}`}
+                    style={({ pressed }) => [
+                      styles.langRow,
+                      active && styles.langRowActive,
+                      { opacity: pressed ? 0.85 : 1 },
+                    ]}
+                    onPress={() => handleSelectTime(opt.hour, opt.minute)}
+                  >
+                    <Feather name="clock" size={18} color={active ? C.primary : C.textSecondary} />
+                    <Text style={[styles.langName, active && styles.langNameActive]}>
+                      {formatTime(opt.hour, opt.minute, language)}
+                    </Text>
+                    {active && <Feather name="check" size={18} color={C.primary} />}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
         </Pressable>
       </Modal>
     </ScrollView>

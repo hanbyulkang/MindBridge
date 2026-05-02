@@ -8,6 +8,8 @@ interface LanguageContextType {
   t: (key: TranslationKey) => string;
 }
 
+const LANGUAGE_KEY = "apc_language";
+
 const LanguageContext = createContext<LanguageContextType>({
   language: "en",
   setLanguage: () => {},
@@ -18,17 +20,27 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
 
   useEffect(() => {
-    AsyncStorage.getItem("apc_language").then((stored) => {
-      if (stored === "en" || stored === "ko") setLanguageState(stored);
-    });
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem(LANGUAGE_KEY);
+        if (stored === "en" || stored === "ko") setLanguageState(stored);
+      } catch (err) {
+        console.warn("language load failed", err);
+      }
+    })();
   }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    AsyncStorage.setItem("apc_language", lang);
+    AsyncStorage.setItem(LANGUAGE_KEY, lang).catch((err) => {
+      console.warn("language save failed", err);
+    });
   };
 
-  const t = (key: TranslationKey): string => TRANSLATIONS[language][key];
+  const t = (key: TranslationKey): string => {
+    const dict = TRANSLATIONS[language] ?? TRANSLATIONS.en;
+    return dict[key] ?? TRANSLATIONS.en[key] ?? String(key);
+  };
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>

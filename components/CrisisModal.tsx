@@ -6,10 +6,13 @@ import {
   Pressable,
   StyleSheet,
   Linking,
+  Alert,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as Clipboard from "expo-clipboard";
 import { useLanguage } from "@/context/LanguageContext";
 import Colors from "@/constants/colors";
 
@@ -21,18 +24,39 @@ interface CrisisModalProps {
   onGoToCalm: () => void;
 }
 
+async function tryCallNumber(number: string, label: string, t: (k: any) => string) {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+  const url = `tel:${number}`;
+  try {
+    const supported = await Linking.canOpenURL(url);
+    if (!supported) throw new Error("not supported");
+    await Linking.openURL(url);
+  } catch {
+    try {
+      await Clipboard.setStringAsync(number);
+      Alert.alert(
+        t("crisisCallFailedTitle"),
+        `${label}: ${number}\n\n${t("crisisCallCopied")}`
+      );
+    } catch {
+      Alert.alert(t("crisisCallFailedTitle"), `${label}: ${number}`);
+    }
+  }
+}
+
 export default function CrisisModal({ visible, onClose, onGoToCalm }: CrisisModalProps) {
   const insets = useSafeAreaInsets();
   const { language, t } = useLanguage();
 
   const callCrisisLine = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    Linking.openURL(language === "ko" ? "tel:1393" : "tel:988");
+    const num = language === "ko" ? "1393" : "988";
+    const label = language === "ko" ? t("crisisCall988Title") : t("crisisCall988Title");
+    tryCallNumber(num, label, t);
   };
 
   const callEmergency = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    Linking.openURL(language === "ko" ? "tel:119" : "tel:911");
+    const num = language === "ko" ? "119" : "911";
+    tryCallNumber(num, t("crisisCallEmergency"), t);
   };
 
   return (
@@ -77,6 +101,10 @@ export default function CrisisModal({ visible, onClose, onGoToCalm }: CrisisModa
           </Pressable>
 
           <Text style={styles.encourage}>{t("crisisEncourage")}</Text>
+
+          {Platform.OS === "web" && (
+            <Text style={styles.webNote}>{t("crisisWebNote")}</Text>
+          )}
 
           <View style={styles.actions}>
             <Pressable
@@ -202,7 +230,16 @@ const styles = StyleSheet.create({
     color: C.textSecondary,
     textAlign: "center",
     lineHeight: 20,
-    marginBottom: 20,
+    marginBottom: 12,
+  },
+  webNote: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 11,
+    color: C.textSecondary,
+    textAlign: "center",
+    lineHeight: 16,
+    marginBottom: 16,
+    fontStyle: "italic",
   },
   actions: {
     gap: 10,

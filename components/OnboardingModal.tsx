@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -28,13 +29,22 @@ export default function OnboardingModal({ visible, onComplete }: Props) {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleStart = async () => {
+  const runComplete = async (resolvedName: string) => {
     if (loading) return;
     setLoading(true);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    await onComplete(name.trim());
-    setLoading(false);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    try {
+      await onComplete(resolvedName);
+    } catch (err) {
+      console.warn("onboarding complete failed", err);
+      Alert.alert(t("onboardingErrorTitle"), t("onboardingErrorBody"));
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleStart = () => runComplete(name.trim());
+  const handleSkip = () => runComplete("Friend");
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const botPad = Platform.OS === "web" ? 34 : insets.bottom;
@@ -66,12 +76,13 @@ export default function OnboardingModal({ visible, onComplete }: Props) {
             maxLength={40}
             returnKeyType="done"
             onSubmitEditing={handleStart}
+            editable={!loading}
           />
 
           <Pressable
             style={({ pressed }) => [
               styles.button,
-              { opacity: pressed ? 0.88 : 1 },
+              { opacity: pressed || loading ? 0.7 : 1 },
             ]}
             onPress={handleStart}
             disabled={loading}
@@ -83,8 +94,9 @@ export default function OnboardingModal({ visible, onComplete }: Props) {
           </Pressable>
 
           <Pressable
-            style={({ pressed }) => [styles.skipBtn, { opacity: pressed ? 0.6 : 1 }]}
-            onPress={() => onComplete("Friend")}
+            style={({ pressed }) => [styles.skipBtn, { opacity: pressed || loading ? 0.5 : 1 }]}
+            onPress={handleSkip}
+            disabled={loading}
           >
             <Text style={styles.skipText}>{t("onboardingSkip")}</Text>
           </Pressable>

@@ -14,15 +14,27 @@ import * as Haptics from "expo-haptics";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { COUNSELORS } from "@/constants/counselors";
+import type { TranslationKey } from "@/constants/translations";
 import Colors from "@/constants/colors";
 
 const C = Colors.light;
+
+const COUNSELOR_KEYS: Record<string, { name: TranslationKey; desc: TranslationKey }> = {
+  "calm-listener": { name: "calmListenerName", desc: "calmListenerDesc" },
+  "action-coach": { name: "actionCoachName", desc: "actionCoachDesc" },
+  "reframer": { name: "reframerName", desc: "reframerDesc" },
+  "motivator": { name: "motivatorName", desc: "motivatorDesc" },
+};
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { t } = useLanguage();
-  const counselor = COUNSELORS.find((c) => c.id === (user.defaultCounselorId ?? "calm-listener")) ?? COUNSELORS[0];
+  const counselorId = user.defaultCounselorId ?? "calm-listener";
+  const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
+  const counselorKeys = COUNSELOR_KEYS[counselorId] ?? COUNSELOR_KEYS["calm-listener"];
+  const translatedName = t(counselorKeys.name);
+  const translatedDesc = t(counselorKeys.desc);
 
   const greeting = () => {
     const h = new Date().getHours();
@@ -64,8 +76,8 @@ export default function HomeScreen() {
         </View>
         <View style={styles.counselorInfo}>
           <Text style={styles.counselorLabel}>{t("yourCompanion")}</Text>
-          <Text style={styles.counselorName}>{counselor.name}</Text>
-          <Text style={styles.counselorDesc}>{counselor.description}</Text>
+          <Text style={styles.counselorName}>{translatedName}</Text>
+          <Text style={styles.counselorDesc}>{translatedDesc}</Text>
         </View>
         <View style={[styles.counselorArrow, { backgroundColor: counselor.lightColor }]}>
           <Feather name="arrow-right" size={16} color={counselor.color} />

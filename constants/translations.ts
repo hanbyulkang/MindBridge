@@ -66,6 +66,9 @@ export const TRANSLATIONS = {
     chatSaveSession: "Save session",
     chatSaving: "Saving…",
     chatSavedToast: "Session saved to journal",
+    chatSaveErrorToast: "Couldn't save session. Please try again.",
+    chatGreetingPrefix: "Hi, I'm ",
+    chatGreetingSuffix: "",
 
     // Counselors
     counselorStyleLabel: "Style",
@@ -147,6 +150,9 @@ export const TRANSLATIONS = {
     crisisGoCalm: "Try a calming exercise",
     crisisReturn: "Return to chat",
     crisisDisclaimer: "MindBridge is not an emergency service. If you are in immediate danger, please call 911.",
+    crisisCallFailedTitle: "Couldn't open dialer",
+    crisisCallCopied: "The number has been copied to your clipboard.",
+    crisisWebNote: "Calling is not available in the web preview. Please dial from your phone.",
 
     // Settings
     settingsTitle: "Profile",
@@ -186,6 +192,19 @@ export const TRANSLATIONS = {
     onboardingSubtitle: "We'll use your name to personalise your experience with MindBridge.",
     onboardingButton: "Get Started",
     onboardingSkip: "Skip",
+    onboardingErrorTitle: "Something went wrong",
+    onboardingErrorBody: "We couldn't save your name. Please try again.",
+
+    // Notifications
+    settingsNotifications: "NOTIFICATIONS",
+    notificationsDailyReminder: "Daily check-in",
+    notificationsDailyReminderSub: "A gentle nudge to pause and reflect",
+    notificationsTime: "Reminder time",
+    notificationsPermissionDeniedTitle: "Notifications disabled",
+    notificationsPermissionDeniedBody: "Please enable notifications for MindBridge in your device settings to receive daily reminders.",
+    notificationsTimePickerTitle: "When should we check in?",
+    notificationsScheduledToast: "Daily reminder set",
+    notificationsCancelledToast: "Daily reminder turned off",
 
     // Journal screen
     journalTitle: "Journal",
@@ -268,6 +287,9 @@ export const TRANSLATIONS = {
     chatSaveSession: "세션 저장",
     chatSaving: "저장 중…",
     chatSavedToast: "일지에 저장되었습니다",
+    chatSaveErrorToast: "세션을 저장할 수 없었습니다. 다시 시도해주세요.",
+    chatGreetingPrefix: "안녕하세요, 저는 ",
+    chatGreetingSuffix: "입니다",
 
     // Counselors
     counselorStyleLabel: "스타일",
@@ -349,6 +371,9 @@ export const TRANSLATIONS = {
     crisisGoCalm: "안정 운동 해보기",
     crisisReturn: "채팅으로 돌아가기",
     crisisDisclaimer: "MindBridge는 긴급 서비스가 아닙니다. 즉각적인 위험에 처해 있다면 119에 전화하세요.",
+    crisisCallFailedTitle: "전화 연결을 열 수 없습니다",
+    crisisCallCopied: "번호가 클립보드에 복사되었습니다.",
+    crisisWebNote: "웹 미리보기에서는 전화 연결을 사용할 수 없습니다. 휴대폰에서 직접 걸어주세요.",
 
     // Settings
     settingsTitle: "프로필",
@@ -388,6 +413,19 @@ export const TRANSLATIONS = {
     onboardingSubtitle: "이름을 입력하면 MindBridge가 더 개인화된 경험을 제공해드릴게요.",
     onboardingButton: "시작하기",
     onboardingSkip: "건너뛰기",
+    onboardingErrorTitle: "문제가 발생했어요",
+    onboardingErrorBody: "이름을 저장할 수 없었어요. 다시 시도해주세요.",
+
+    // Notifications
+    settingsNotifications: "알림",
+    notificationsDailyReminder: "매일 안부 알림",
+    notificationsDailyReminderSub: "잠시 멈추고 마음을 들여다볼 수 있도록 부드럽게 알려드려요",
+    notificationsTime: "알림 시간",
+    notificationsPermissionDeniedTitle: "알림이 비활성화되어 있습니다",
+    notificationsPermissionDeniedBody: "매일 알림을 받으려면 기기 설정에서 MindBridge 알림을 켜주세요.",
+    notificationsTimePickerTitle: "언제 안부를 물어볼까요?",
+    notificationsScheduledToast: "매일 알림이 설정되었습니다",
+    notificationsCancelledToast: "매일 알림이 꺼졌습니다",
 
     // Journal screen
     journalTitle: "일지",
