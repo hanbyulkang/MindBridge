@@ -4,9 +4,22 @@ import OpenAI from "openai";
 import { z } from "zod";
 import { COUNSELORS } from "../constants/counselors";
 
+const OPENAI_API_KEY =
+  process.env.OPENAI_API_KEY ?? process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+const OPENAI_BASE_URL =
+  process.env.OPENAI_BASE_URL ?? process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+const OPENAI_MODEL = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+
+if (!OPENAI_API_KEY) {
+  console.warn(
+    "[MindBridge] OPENAI_API_KEY is not set. AI chat and summary features will return 503. " +
+      "Add OPENAI_API_KEY to your environment (see .env.example)."
+  );
+}
+
 const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: OPENAI_API_KEY ?? "missing",
+  ...(OPENAI_BASE_URL ? { baseURL: OPENAI_BASE_URL } : {}),
 });
 
 const SAFETY_PREAMBLE = `
@@ -76,6 +89,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     const { messages, counselorId, language, journalContext } = parsed.data;
 
+    if (!OPENAI_API_KEY) {
+      return res.status(503).json({
+        error: "OPENAI_API_KEY is not configured on the server.",
+      });
+    }
+
     try {
       const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
 
@@ -91,7 +110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.flushHeaders();
 
       const stream = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: OPENAI_MODEL,
         messages: [
           {
             role: "system",
@@ -136,6 +155,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     const { messages, counselorId, language } = parsed.data;
 
+    if (!OPENAI_API_KEY) {
+      return res.status(503).json({
+        error: "OPENAI_API_KEY is not configured on the server.",
+      });
+    }
+
     try {
       const counselor = COUNSELORS.find((c) => c.id === counselorId) ?? COUNSELORS[0];
       const isKorean = language === "ko";
@@ -161,7 +186,7 @@ Your response must be valid JSON with exactly two fields:
 Respond with only the JSON object, no other text.`;
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-5.1",
+        model: OPENAI_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: isKorean ? `이 대화를 요약하세요:\n\n${transcript}` : `Summarize this conversation:\n\n${transcript}` },

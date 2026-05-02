@@ -20,7 +20,7 @@ APC is a mobile-first mental wellness app built with Expo (React Native). It pro
 
 - **Frontend:** Expo SDK 54 + Expo Router (file-based routing)
 - **Backend:** Express (Node.js + TypeScript) on port 5000
-- **AI:** OpenAI via Replit AI Integrations (gpt-5.1 model, no API key needed)
+- **AI:** OpenAI API (defaults to `gpt-4o-mini`). Requires `OPENAI_API_KEY`. Optional `OPENAI_MODEL` and `OPENAI_BASE_URL` (any OpenAI-compatible endpoint works: Azure, OpenRouter, Together, Groq, local Ollama, etc.). See `.env.example`.
 - **Storage:** AsyncStorage (local, on-device — no database required)
 - **UI:** React Native StyleSheet + Feather icons + Inter font
 
